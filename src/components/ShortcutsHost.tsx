@@ -13,6 +13,7 @@ const IR: Record<string, [string, string]> = {
   p: ['/capacidad', 'Capacidad'], m: ['/maquinas', 'Máquinas'], e: ['/evidencia', 'Evidencia'], q: ['/calidad', 'No conformidades'],
   z: ['/cotizador', 'Cotizador'], u: ['/clientes', 'Clientes'], v: ['/inventario', 'Inventario'], o: ['/compras', 'Compras'],
   l: ['/calculadora', 'Calculadora'], x: ['/configuracion', 'Configuración'], t: ['/tareas', 'Tareas'], r: ['/reportes', 'Reportes'],
+  f: ['/finanzas', 'Finanzas'], h: ['/rrhh', 'Recursos Humanos'], b: ['/ubicacion', 'Ubicación'], y: ['/emergencias', 'Emergencias'],
 };
 
 /** Atajos de teclado globales: `?` ayuda · `n` nueva OTR · `g` + letra para ir a una pantalla. */

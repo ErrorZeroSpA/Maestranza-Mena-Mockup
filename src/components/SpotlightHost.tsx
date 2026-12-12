@@ -8,7 +8,7 @@ import { openOtrForm } from '@/lib/ui';
 
 const PAGES = [
   ['Inicio', '/inicio'], ['Seguimiento', '/seguimiento'], ['Tablero de planta', '/kanban'], ['Cronograma', '/gantt'],
-  ['Evidencia', '/evidencia'], ['Calidad', '/calidad'], ['Reportes', '/reportes'], ['Calculadora de acero', '/calculadora'], ['Máquinas', '/maquinas'], ['Capacidad', '/capacidad'], ['Cotizador', '/cotizador'], ['Compras', '/compras'], ['Configuración', '/configuracion'], ['Inventario', '/inventario'], ['Clientes', '/clientes'], ['Tareas', '/tareas'],
+  ['Evidencia', '/evidencia'], ['Calidad', '/calidad'], ['Reportes', '/reportes'], ['Calculadora de acero', '/calculadora'], ['Máquinas', '/maquinas'], ['Capacidad', '/capacidad'], ['Cotizador', '/cotizador'], ['Compras', '/compras'], ['Configuración', '/configuracion'], ['Inventario', '/inventario'], ['Clientes', '/clientes'], ['Tareas', '/tareas'], ['Emergencias', '/emergencias'], ['Ubicación', '/ubicacion'], ['Finanzas', '/finanzas'], ['Recursos Humanos', '/rrhh'],
 ] as const;
 
 /** Paleta de comandos (Ctrl K): busca OTR, materiales, clientes y atajos. */

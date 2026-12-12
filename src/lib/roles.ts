@@ -7,6 +7,7 @@ export type Perm =
   | 'otr.create' | 'otr.edit' | 'otr.move' | 'share'
   | 'cub.edit' | 'cub.cost' | 'cub.approve' | 'hh.edit' | 'cambio.request' | 'cambio.approve' | 'pl.view'
   | 'stock.edit' | 'compras.edit' | 'cliente.edit' | 'cotiza.edit'
+  | 'rrhh.edit' | 'fin.edit' | 'ubi.edit' | 'emerg.edit'
   | 'maq.edit' | 'plan.edit' | 'nc.edit' | 'cert.edit' | 'config.admin';
 
 /** Catálogo de acciones, agrupadas como se muestran en la matriz de permisos. */
@@ -26,6 +27,10 @@ export const PERM_CATALOG: { id: Perm; label: string; grupo: string }[] = [
   { id: 'compras.edit', label: 'Gestionar compras y proveedores', grupo: 'Abastecimiento' },
   { id: 'cliente.edit', label: 'Editar clientes', grupo: 'Comercial' },
   { id: 'cotiza.edit', label: 'Crear y editar cotizaciones', grupo: 'Comercial' },
+  { id: 'rrhh.edit', label: 'Gestionar asistencia y horas extra', grupo: 'Personas y finanzas' },
+  { id: 'fin.edit', label: 'Liquidar movimientos y autorizar compras', grupo: 'Personas y finanzas' },
+  { id: 'ubi.edit', label: 'Mover artículos entre zonas', grupo: 'Abastecimiento' },
+  { id: 'emerg.edit', label: 'Autorizar emergencias', grupo: 'Planta y calidad' },
   { id: 'maq.edit', label: 'Operar máquinas y registrar paradas', grupo: 'Planta y calidad' },
   { id: 'plan.edit', label: 'Replanificar en el Gantt', grupo: 'Planta y calidad' },
   { id: 'nc.edit', label: 'Gestionar no conformidades', grupo: 'Planta y calidad' },
@@ -40,6 +45,7 @@ export const RUTA_CATALOG: { path: string; label: string; grupo: string }[] = [
   { path: '/kanban', label: 'Tablero', grupo: 'Operación' },
   { path: '/gantt', label: 'Gantt', grupo: 'Operación' },
   { path: '/capacidad', label: 'Capacidad', grupo: 'Operación' },
+  { path: '/emergencias', label: 'Gestión de emergencias', grupo: 'Operación' },
   { path: '/maquinas', label: 'Máquinas', grupo: 'Operación' },
   { path: '/evidencia', label: 'Evidencia', grupo: 'Calidad' },
   { path: '/calidad', label: 'No conformidades', grupo: 'Calidad' },
@@ -47,7 +53,10 @@ export const RUTA_CATALOG: { path: string; label: string; grupo: string }[] = [
   { path: '/clientes', label: 'Clientes', grupo: 'Comercial' },
   { path: '/inventario', label: 'Inventario', grupo: 'Abastecimiento' },
   { path: '/compras', label: 'Compras', grupo: 'Abastecimiento' },
+  { path: '/ubicacion', label: 'Ubicación', grupo: 'Abastecimiento' },
   { path: '/calculadora', label: 'Calculadora de acero', grupo: 'Abastecimiento' },
+  { path: '/finanzas', label: 'Finanzas', grupo: 'Personas y finanzas' },
+  { path: '/rrhh', label: 'Recursos Humanos', grupo: 'Personas y finanzas' },
   { path: '/tareas', label: 'Tareas', grupo: 'Equipo' },
   { path: '/reportes', label: 'Reportes', grupo: 'Equipo' },
   { path: '/configuracion', label: 'Configuración', grupo: 'Administración' },
@@ -62,8 +71,8 @@ const comunes = ['/inicio', '/seguimiento', '/kanban', '/gantt', '/evidencia', '
 export const ROLES_SEED: RolDef[] = [
   { id: 'gerencia', nombre: 'Gerencia', corto: 'Gerencia', desc: 'Ve y decide todo.', foco: 'Cartera, márgenes, plazos y riesgos.', sistema: true, perms: PERM_CATALOG.map((p) => p.id), rutas: todasRutas },
   { id: 'comercial', nombre: 'Comercial', corto: 'Comercial', desc: 'Clientes, cotizaciones y OTR.', foco: 'Cotizar, aprobar cambios y avisar al cliente.', perms: ['otr.create', 'otr.edit', 'otr.move', 'share', 'cub.edit', 'cub.approve', 'cambio.request', 'cambio.approve', 'pl.view', 'cliente.edit', 'cotiza.edit', 'plan.edit'], rutas: [...comunes, '/cotizador', '/clientes', '/calculadora', '/reportes'] },
-  { id: 'produccion', nombre: 'Producción', corto: 'Producción', desc: 'Planta, máquinas y avance.', foco: 'Mover el trabajo por la ruta y registrar horas.', perms: ['otr.move', 'cub.edit', 'hh.edit', 'cambio.request', 'maq.edit', 'plan.edit'], rutas: [...comunes, '/maquinas', '/capacidad', '/calidad', '/inventario', '/calculadora'] },
-  { id: 'bodega', nombre: 'Bodega y Adquisiciones', corto: 'Bodega', desc: 'Stock, despachos y compras.', foco: 'Que no falte material cuando una OTR lo necesita.', perms: ['cub.cost', 'stock.edit', 'compras.edit'], rutas: [...comunes, '/inventario', '/compras', '/calculadora'] },
+  { id: 'produccion', nombre: 'Producción', corto: 'Producción', desc: 'Planta, máquinas y avance.', foco: 'Mover el trabajo por la ruta y registrar horas.', perms: ['otr.move', 'cub.edit', 'hh.edit', 'cambio.request', 'maq.edit', 'plan.edit', 'emerg.edit', 'ubi.edit'], rutas: [...comunes, '/maquinas', '/capacidad', '/emergencias', '/calidad', '/inventario', '/ubicacion', '/calculadora'] },
+  { id: 'bodega', nombre: 'Bodega y Adquisiciones', corto: 'Bodega', desc: 'Stock, despachos y compras.', foco: 'Que no falte material cuando una OTR lo necesita.', perms: ['cub.cost', 'stock.edit', 'compras.edit', 'ubi.edit'], rutas: [...comunes, '/inventario', '/ubicacion', '/compras', '/calculadora'] },
   { id: 'calidad', nombre: 'Calidad', corto: 'Calidad', desc: 'No conformidades y certificados.', foco: 'Trazabilidad ISO 9001 de cada orden.', perms: ['nc.edit', 'cert.edit'], rutas: [...comunes, '/calidad', '/reportes'] },
 ];
 

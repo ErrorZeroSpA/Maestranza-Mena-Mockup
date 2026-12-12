@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Drawer } from '@mantine/core';
-import { IconLayoutKanban, IconTimeline, IconListDetails, IconBoxSeam, IconChecklist, IconLogout, IconCamera, IconHome2, IconShieldCheck, IconBuilding, IconChartBar, IconCalculator, IconDots, IconTool, IconGauge, IconFileInvoice, IconShoppingCart, IconSettings, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand } from '@tabler/icons-react';
+import { IconLayoutKanban, IconTimeline, IconListDetails, IconBoxSeam, IconChecklist, IconLogout, IconCamera, IconHome2, IconShieldCheck, IconBuilding, IconChartBar, IconCalculator, IconDots, IconTool, IconGauge, IconFileInvoice, IconShoppingCart, IconSettings, IconBolt, IconMap2, IconCash, IconUsers, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand } from '@tabler/icons-react';
 import { Logo } from './Logo';
 import { ncStore, otrStore, tareaStore } from '@/lib/data';
 import { puedeVerRuta, useRol } from '@/lib/roles';
@@ -23,6 +23,7 @@ const groups = (nOtr: number, nTareas: number, nNc: number): Group[] => [
       { href: '/kanban', label: 'Tablero', hint: 'Área × etapa', icon: IconLayoutKanban, hideMobile: true },
       { href: '/gantt', label: 'Gantt', hint: 'Cronograma y planificación', icon: IconTimeline, hideMobile: true },
       { href: '/capacidad', label: 'Capacidad', hint: 'Carga vs horas disponibles', icon: IconGauge, hideMobile: true },
+      { href: '/emergencias', label: 'Emergencias', hint: 'Insertar urgencias (P0)', icon: IconBolt, hideMobile: true },
       { href: '/maquinas', label: 'Máquinas', hint: 'Estado y paradas', icon: IconTool, hideMobile: true },
     ],
   },
@@ -45,7 +46,15 @@ const groups = (nOtr: number, nTareas: number, nNc: number): Group[] => [
     items: [
       { href: '/inventario', label: 'Inventario', hint: 'Stock y despacho', icon: IconBoxSeam },
       { href: '/compras', label: 'Compras', hint: 'Reposición y proveedores', icon: IconShoppingCart, hideMobile: true },
+      { href: '/ubicacion', label: 'Ubicación', hint: 'Plano de zonas', icon: IconMap2, hideMobile: true },
       { href: '/calculadora', label: 'Calculadora', hint: 'Peso y costo de acero', icon: IconCalculator, hideMobile: true },
+    ],
+  },
+  {
+    label: 'Personas y finanzas',
+    items: [
+      { href: '/finanzas', label: 'Finanzas', hint: 'Caja y rentabilidad', icon: IconCash, hideMobile: true },
+      { href: '/rrhh', label: 'Recursos Humanos', hint: 'Asistencia y horas extra', icon: IconUsers, hideMobile: true },
     ],
   },
   {
