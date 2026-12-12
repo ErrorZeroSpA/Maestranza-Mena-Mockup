@@ -17,7 +17,13 @@ interface ZonaForm { id?: string; nombre: string; x: number | string; y: number 
 
 const clamp = (n: number) => Math.min(100, Math.max(0, n));
 const ahora = () => new Date().toISOString().slice(0, 19);
-const hhmm = (iso: string) => `${iso.slice(8, 10)}-${iso.slice(5, 7)} ${iso.slice(11, 16)}`;
+const hhmm = (iso: string) => `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.slice(0, 4)} ${iso.slice(11, 16)}`;
+const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Cada palabra buscada debe ser el inicio de una palabra del artículo («RAL» no calza con «estructural»). */
+const filtroPalabras = ({ options, search }: { options: { value: string; label: string }[]; search: string }) => {
+  const toks = norm(search).split(/\s+/).filter(Boolean);
+  return options.filter((o) => { const words = norm(o.label).split(/[^a-z0-9,.×]+/); return toks.every((t) => words.some((w) => w.startsWith(t))); });
+};
 
 export default function UbicacionPage() {
   const edita = usePerm()('ubi.edit');
@@ -151,7 +157,7 @@ export default function UbicacionPage() {
 
       <section className={classes.panel} style={{ marginBottom: 12 }}>
         <div className="body" style={{ padding: '12px 18px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Select searchable clearable w={320} placeholder="Buscar artículo: nombre, RAL, medida…" aria-label="Buscar artículo" data={nombres} value={q} onChange={buscar} />
+          <Select searchable clearable className={classes.buscar} placeholder="Buscar artículo: nombre, RAL, medida…" aria-label="Buscar artículo" data={nombres} filter={filtroPalabras as never} value={q} onChange={buscar} nothingFoundMessage="Sin coincidencias" />
           {q && <span className={classes.note}><b className="num">{totalQ}</b> en total · {items.filter((i) => i.nombre === q).map((i) => nombreZona(i.zonaId)).join(' · ')}</span>}
         </div>
       </section>
@@ -173,6 +179,7 @@ export default function UbicacionPage() {
           </header>
           <div style={{ padding: 14 }}>
             {sinCalibrar > 0 && <p className={classes.warnbox}>Cambió la foto: {sinCalibrar === zonasArea.length ? 'las zonas' : `${sinCalibrar} zona(s)`} quedaron por recalibrar. Los saldos y nombres se conservan. Edita cada zona o dibújala de nuevo sobre la foto.</p>}
+            <Select className={classes.soloMovil} mb="sm" allowDeselect={false} aria-label="Zona" placeholder="Elige una zona" data={zonasArea.map((z) => ({ value: z.id, label: `${z.nombre} · ${cuenta(z.id)}` }))} value={zona?.areaId === area.id ? sel : null} onChange={(v) => { if (v) { setSel(v); setHit(null); } }} />
             <div ref={mapRef} className={classes.mapa} data-foto={area.foto ? '' : undefined} data-dibujo={dibujo || undefined}
               style={area.foto ? ({ ['--foto' as string]: `url(${area.foto})` }) : undefined}
               onPointerDown={(e) => { if (!dibujo) return; e.currentTarget.setPointerCapture(e.pointerId); const p = pt(e); setDrag({ x0: p.x, y0: p.y, x1: p.x, y1: p.y }); }}
@@ -219,7 +226,7 @@ export default function UbicacionPage() {
             <tbody>
               {movs.map((m) => (
                 <tr key={m.id}>
-                  <td className="num">{hhmm(m.fecha)}</td><td><span className={classes.chip} data-tone={m.tipo === 'Entrada' ? 'ok' : m.tipo === 'Salida' ? 'crit' : 'warn'}>{m.tipo}</span></td>
+                  <td className="num" style={{ whiteSpace: 'nowrap' }}>{hhmm(m.fecha)}</td><td><span className={classes.chip} data-tone={m.tipo === 'Entrada' ? 'ok' : m.tipo === 'Salida' ? 'crit' : 'warn'}>{m.tipo}</span></td>
                   <td><b>{m.nombre}</b><small>{m.actor}</small></td><td className={`${classes.r} num`}>{m.cant} {m.unidad}</td>
                   <td>{m.origen ? nombreZona(m.origen) : '—'} → {m.destino ? nombreZona(m.destino) : '—'}</td><td>{m.obs || '—'}</td>
                 </tr>

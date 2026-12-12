@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Button, NumberInput, Select, TextInput } from '@mantine/core';
+import { DateInput } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
 import { IconBolt } from '@tabler/icons-react';
 import { PageHead } from '@/components/PageHead';
@@ -64,7 +65,7 @@ export default function EmergenciasPage() {
                 <NumberInput label="Horas de trabajo estimadas" min={1} value={f.horas} onChange={(v) => { setF({ ...f, horas: v }); setSim(false); }} />
                 <NumberInput label="Margen de venta (%)" min={0} max={80} value={f.margen} onChange={(v) => { setF({ ...f, margen: v }); setSim(false); }} />
               </div>
-              <TextInput label="Fecha límite del cliente" type="date" value={f.limite} onChange={(e) => { setF({ ...f, limite: e.currentTarget.value }); setSim(false); }} />
+              <DateInput label="Fecha límite del cliente" valueFormat="DD-MM-YYYY" minDate={HOY} value={f.limite} onChange={(v) => { if (v) { setF({ ...f, limite: v }); setSim(false); } }} />
               <div className={formClasses.foot}>
                 <Button color="forja" leftSection={<IconBolt size={16} />} disabled={!listo} onClick={() => setSim(true)}>Simular inserción</Button>
               </div>

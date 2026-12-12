@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button, Modal, NumberInput, Select, Tabs, TextInput } from '@mantine/core';
+import { DateInput } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
 import { IconPlus } from '@tabler/icons-react';
 import { PageHead } from '@/components/PageHead';
@@ -118,7 +119,7 @@ export default function RrhhPage() {
               <Select label="Tipo" allowDeselect={false} data={TIPOS} value={nueva.tipo} onChange={(v) => v && setNueva({ ...nueva, tipo: v as TipoHE })} />
               <NumberInput label="Horas" min={1} max={12} value={nueva.horas} onChange={(v) => setNueva({ ...nueva, horas: v })} />
             </div>
-            <TextInput label="Fecha" type="date" value={nueva.fecha} onChange={(e) => setNueva({ ...nueva, fecha: e.currentTarget.value })} />
+            <DateInput label="Fecha" valueFormat="DD-MM-YYYY" value={nueva.fecha} onChange={(v) => v && setNueva({ ...nueva, fecha: v })} />
             <TextInput label="Motivo" value={nueva.motivo} onChange={(e) => setNueva({ ...nueva, motivo: e.currentTarget.value })} />
             <div className={formClasses.foot}>
               <Button variant="default" onClick={() => setNueva(null)}>Cancelar</Button>

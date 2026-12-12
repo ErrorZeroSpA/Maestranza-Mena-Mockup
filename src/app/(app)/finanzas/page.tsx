@@ -81,8 +81,8 @@ export default function FinanzasPage() {
                 {semanas.map((s) => (
                   <div key={s.i} className={classes.bar}>
                     <div className={classes.col}>
-                      <div className={classes.in} style={{ height: `${(s.ing / maxSem) * 100}%` }} title={`Ingresos ${clp(s.ing)}`} />
-                      <div className={classes.out} style={{ height: `${(s.egr / maxSem) * 100}%` }} title={`Egresos ${clp(s.egr)}`} />
+                      <div className={classes.in} style={{ height: `${(s.ing / maxSem) * 150}px` }} title={`Ingresos ${clp(s.ing)}`} />
+                      <div className={classes.out} style={{ height: `${(s.egr / maxSem) * 150}px` }} title={`Egresos ${clp(s.egr)}`} />
                     </div>
                     <span>{s.i === 0 ? 'Esta sem.' : `Sem +${s.i}`}</span>
                   </div>
