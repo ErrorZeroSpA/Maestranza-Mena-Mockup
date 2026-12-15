@@ -21,7 +21,7 @@ const groups = (nOtr: number, nTareas: number, nNc: number): Group[] => [
       { href: '/inicio', label: 'Inicio', hint: 'Planta hoy', icon: IconHome2 },
       { href: '/seguimiento', label: 'Seguimiento', hint: 'Órdenes y avance', icon: IconListDetails, count: nOtr },
       { href: '/kanban', label: 'Tablero', hint: 'Área × etapa', icon: IconLayoutKanban, hideMobile: true },
-      { href: '/gantt', label: 'Gantt', hint: 'Cronograma y planificación', icon: IconTimeline, hideMobile: true },
+      { href: '/gantt', label: 'Centro de procesos', hint: 'Gantt, procesos y dependencias', icon: IconTimeline, hideMobile: true },
       { href: '/capacidad', label: 'Capacidad', hint: 'Carga vs horas disponibles', icon: IconGauge, hideMobile: true },
       { href: '/emergencias', label: 'Emergencias', hint: 'Insertar urgencias (P0)', icon: IconBolt, hideMobile: true },
       { href: '/maquinas', label: 'Máquinas', hint: 'Estado y paradas', icon: IconTool, hideMobile: true },

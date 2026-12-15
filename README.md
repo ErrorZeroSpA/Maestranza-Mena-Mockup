@@ -1,6 +1,6 @@
 # SGO · Maestranza Mena
 
-Sistema de Gestión de Operaciones. **Estado actual: mockup.** Datos de ejemplo en `src/lib/mock.ts`. El CRUD (OTR, materiales, tareas, evidencia) funciona solo en pantalla: vive en memoria (`src/lib/store.ts`) y se reinicia al recargar. Sin backend ni autenticación real.
+Sistema de Gestión de Operaciones. **Estado actual: mockup.** Datos de ejemplo en `src/lib/mock.ts` y `src/lib/spec.ts`. El CRUD (OTR, materiales, tareas, evidencia) funciona solo en pantalla: vive en memoria (`src/lib/store.ts`) y se reinicia al recargar. Sin backend ni autenticación real.
 
 Stack: Next.js (App Router) · React · Mantine UI · PostgreSQL 16 (infra lista, aún sin uso).
 
@@ -20,11 +20,22 @@ Responsivo (escritorio, tablet, móvil), modo claro/oscuro y manifest PWA.
 
 ## Módulos y roles (mockup)
 
-Quince pantallas, todas con CRUD en pantalla (memoria, se reinicia al recargar) y datos de ejemplo en `src/lib/mock.ts`.
+Diecinueve pantallas, todas con CRUD en pantalla (memoria, se reinicia al recargar). Datos de ejemplo en `src/lib/mock.ts` (módulos originales) y `src/lib/spec.ts` (RR. HH., Finanzas, Ubicación y Emergencias).
 
-| Operación | Calidad | Comercial | Abastecimiento | Equipo | Administración |
-|---|---|---|---|---|---|
-| Inicio · Seguimiento · Tablero · Gantt · Capacidad · Máquinas | Evidencia · No conformidades (+ certificados y dossier ISO en cada OTR) | Cotizador · Clientes | Inventario · Compras · Calculadora de acero | Tareas · Reportes | Configuración |
+| Operación | Calidad | Comercial | Abastecimiento | Personas y finanzas | Equipo | Administración |
+|---|---|---|---|---|---|---|
+| Inicio · Seguimiento · Tablero · **Centro de procesos (Gantt)** · Capacidad · **Emergencias** · Máquinas | Evidencia · No conformidades (+ certificados y dossier ISO en cada OTR) | Cotizador · Clientes | Inventario · Compras · **Ubicación** · Calculadora de acero | **Finanzas** · **Recursos Humanos** | Tareas · Reportes | Configuración |
+
+En negrita, los módulos agregados a partir de la especificación funcional V0.12.50 (MM-ERF-002).
+
+### Módulos de la especificación V0.12.50
+
+- **Recursos Humanos** (`/rrhh`): dotación con asistencia editable por trabajador (permiso `rrhh.edit`) y horas extra programadas por tipo (antes del turno, después, fin de semana). Las horas programadas no cuentan como avance físico.
+- **Finanzas** (`/finanzas`, permiso `fin.edit`): saldo de caja, proyección a 8 semanas, movimientos que se liquidan, rentabilidad por OTR (costo estimado = materiales + HH × tarifa promedio) y autorización de compras. Montos netos sin IVA.
+- **Ubicación** (`/ubicacion`, permiso `ubi.edit`): dos áreas de trabajo. Cada una admite una foto aérea propia (se carga desde el navegador) y zonas rectangulares en % de la imagen, que se dibujan marcando dos esquinas o con coordenadas. La zona seleccionada se marca en rojo. Buscar un artículo abre su área y su zona. Entradas, salidas y traslados validan que no se supere el saldo ni se traslade a la misma zona. Al cambiar la foto se conservan los saldos y las zonas piden recalibrarse. Historial exportable a JSON.
+- **Gestión de emergencias** (`/emergencias`, permiso `emerg.edit`): simula la inserción de una urgencia (P0) sin tocar el plan vigente, con trabajos desplazados, costo provisional y venta con margen. La autorización queda en un historial. El motor es una aproximación para el mockup, no el algoritmo de la especificación.
+
+Fechas: `src/components/Providers.tsx` fija el calendario de Mantine en español. Los formularios nuevos usan `DateInput` con formato `DD-MM-AAAA`.
 
 - **Configuración** (`/configuracion`, solo roles con permiso de administración): General (empresa, IVA, tarifa, seguridad), Usuarios (invitar, suspender, cambiar rol), Roles y permisos (matriz editable de acciones y pantallas, roles propios), Planta (capacidad, stock mínimo, semáforos), Notificaciones y Auditoría. Los parámetros se usan en Capacidad, Inventario, Compras, Cotizador y la campana.
 - **Roles** (`src/lib/roles.ts`): Gerencia, Comercial, Producción, Bodega y Adquisiciones, Calidad, más los que crees. El selector «Rol» de la barra superior permite ver la app como cada uno. En producción esto debe salir del login (Google + rol asignado) y validarse en el servidor.
@@ -83,7 +94,21 @@ cd /opt/sgo && git pull && docker compose up -d --build
 ```
 
 ## Pendiente para pasar de mockup a sistema
+- Alcance completo: ver la especificación V0.12.50. Faltan, entre otros, Cotizaciones de 7 etapas con portal del cliente, Lista de OTR de 11 etapas y Configuración de procesos con simulación.
+- Levantar la base de datos existente de la empresa y mapear sus entidades antes de definir el esquema nuevo.
+- Integraciones: Google Drive, Google Sheets y correo.
 - Autenticación: Google OAuth restringido a `@maestranzamena.com` (Auth.js) y roles (Adquisiciones, Bodega, Comercial, Gerencia…).
 - Esquema Postgres + ORM (OTR, lotes, ítems de cubicación, movimientos de stock, HH, tareas) y migraciones.
 - Reemplazar `src/lib/mock.ts` por consultas/Server Actions.
 - Logo oficial: reemplazar `public/logo.svg` (hoy es un placeholder).
+
+
+## Centro de procesos (Gantt)
+
+La pantalla `/gantt` toma el modelo del prototipo OTR · Gantt V0.12.50 y tiene tres vistas:
+
+- **Gantt de procesos:** una fila por proceso, agrupada por taller o por OTR. El eje de tiempo usa horas hábiles (lun 7 h, mar–jue 9 h, vie 6 h; sábados, domingos y feriados quedan plegados) y las barras se parten donde no hay jornada. Hay siete estados calculados, avance normal y en horas extra, y las insignias de incidencia, material, horas extra, calidad y dotación. Incluye filtros, línea de «ahora», agenda del día del personal y un panel de detalle donde se registra avance, se pausa o detiene un proceso y se revisa calidad.
+- **Lineal con dependencias:** una banda por OTR con los procesos como nodos y flechas ortogonales entre predecesores y sucesores. La línea continua indica que el predecesor ya inició y la discontinua que está pendiente.
+- **Resumen por OTR (planificar):** el cronograma anterior, una barra por OTR, con el modo de planificación.
+
+Reglas aplicadas: un proceso con tres o más predecesores avanza cuando terminan al menos dos y solo llega al 100 % si terminan todos; no se registra avance si falta material o hay un control de calidad adjunto sin aprobar en el proceso anterior; la pausa y la detención exigen motivo. La dotación se calcula con la asistencia de Recursos Humanos. Los datos son de ejemplo y se generan en `src/lib/procesos.ts`.
