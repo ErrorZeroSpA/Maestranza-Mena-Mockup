@@ -48,6 +48,11 @@ export function GanttProcesos({ lineal, vista }: { lineal?: boolean; vista: Reac
   const [selId, setSelId] = useState<string | null>(null);
   const [diaAgenda, setDiaAgenda] = useState(HOY);
 
+  // abre la ficha si se llega desde una agenda (/gantt?proc=ID)
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('proc');
+    if (id) setSelId(id);
+  }, []);
   const sel = procs.find((p) => p.id === selId) ?? null;
   const tituloOtr = (id: string) => otrs.find((o) => o.id === id)?.titulo ?? '';
 

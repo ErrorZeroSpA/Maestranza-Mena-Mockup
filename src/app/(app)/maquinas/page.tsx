@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Button, Menu, Modal, NumberInput, Select, Text, TextInput } from '@mantine/core';
+import { Button, Menu, Modal, NumberInput, SegmentedControl, Select, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconDotsVertical, IconPlayerPause, IconPlayerPlay, IconPlus, IconTool } from '@tabler/icons-react';
 import { PageHead } from '@/components/PageHead';
@@ -11,6 +11,7 @@ import { AREA_COLOR, CAUSAS_PARADA, EstadoMaq, Maquina } from '@/lib/mock';
 import { usePerm } from '@/lib/roles';
 import { HOY, logEvent, maqStore, otrStore, paradaStore, uid } from '@/lib/data';
 import classes from './maquinas.module.css';
+import { AgendaEquipos } from './Agenda';
 
 const ESTADOS: Record<EstadoMaq, string> = { Operando: 'ok', Detenida: 'crit', Mantención: 'warn' };
 const hm = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}` : `${min} min`);
@@ -22,6 +23,7 @@ export default function MaquinasPage() {
   const maqs = maqStore.use();
   const paradas = paradaStore.use();
   const otrs = otrStore.use();
+  const [vista, setVista] = useState('planta');
   const [stop, setStop] = useState<Maquina | null>(null);
   const [causa, setCausa] = useState<string | null>(CAUSAS_PARADA[0]);
   const [estadoNuevo, setEstadoNuevo] = useState<EstadoMaq>('Detenida');
@@ -76,6 +78,8 @@ export default function MaquinasPage() {
         sub="Estado de planta · paradas y causas"
         right={edita ? <Button color="forja" leftSection={<IconPlus size={16} />} onClick={() => setMan({ maqId: null, minutos: 30, causa: CAUSAS_PARADA[0], nota: '' })}>Registrar parada</Button> : undefined}
       />
+      <SegmentedControl mb="md" value={vista} onChange={setVista} data={[{ value: 'planta', label: 'Estado de planta' }, { value: 'agenda', label: 'Agenda de equipos' }]} aria-label="Vista de máquinas" />
+      {vista === 'agenda' ? <AgendaEquipos /> : <>
       <div className={classes.kpis}>
         <div><span className="cap">Disponibilidad ahora</span><b className="num">{disp}%</b><small>{operando} de {maqs.length} operando</small></div>
         <div><span className="cap">Utilización promedio</span><b className="num">{uso}%</b><small>horas productivas / disponibles</small></div>
@@ -132,6 +136,7 @@ export default function MaquinasPage() {
           </ul>
         </aside>
       </div>
+      </>}
 
       <Modal opened={!!stop} onClose={() => setStop(null)} size={440} padding="lg" title={<b>{estadoNuevo === 'Detenida' ? 'Detener' : 'Enviar a mantención'} · {stop?.nombre}</b>}>
         <div className={formClasses.form}>

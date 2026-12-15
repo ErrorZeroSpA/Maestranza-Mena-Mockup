@@ -4,8 +4,8 @@ import type { Area } from './mock';
 /* Módulos de la especificación V0.12.50 (RR. HH., Finanzas, Ubicación y Emergencias). Datos de ejemplo. */
 
 /* ---------- Recursos Humanos ---------- */
-export type Asistencia = 'Presente' | 'Ausente' | 'Licencia' | 'Vacaciones';
-export interface Trabajador { id: string; nombre: string; cargo: string; area: Area; competencias: string[]; turno: string; asistencia: Asistencia; tarifaHH: number }
+export type Asistencia = 'Presente' | 'Ausente' | 'Licencia' | 'Permiso' | 'Vacaciones';
+export interface Trabajador { id: string; nombre: string; cargo: string; area: Area; competencias: string[]; turno: string; asistencia: Asistencia; motivo?: string; tarifaHH: number }
 export const TRAB_SEED: Trabajador[] = [
   { id: 't1', nombre: 'Jorge Muñoz', cargo: 'Soldador calificado', area: 'Fabricación y Estructuras', competencias: ['Soldadura MIG', 'Soldadura TIG', 'Lectura de planos'], turno: 'Turno A · 08:00–17:30', asistencia: 'Presente', tarifaHH: 14500 },
   { id: 't2', nombre: 'Mario Araya', cargo: 'Mecánico de mantención', area: 'Mantenimiento y Reparación', competencias: ['Diagnóstico', 'Hidráulica', 'Alineamiento'], turno: 'Turno A · 08:00–17:30', asistencia: 'Presente', tarifaHH: 16000 },
@@ -20,7 +20,7 @@ export const TRAB_SEED: Trabajador[] = [
 ];
 
 export type TipoHE = 'Antes del turno' | 'Después del turno' | 'Fin de semana';
-export interface HoraExtra { id: string; trabId: string; fecha: string; horas: number; tipo: TipoHE; estado: 'Programada' | 'Ejecutada'; motivo: string }
+export interface HoraExtra { id: string; trabId: string; fecha: string; horas: number; tipo: TipoHE; estado: 'Programada' | 'Ejecutada'; motivo: string; procId?: string }
 export const HE_SEED: HoraExtra[] = [
   { id: 'he1', trabId: 't1', fecha: '2026-10-19', horas: 2, tipo: 'Después del turno', estado: 'Ejecutada', motivo: 'Cierre de soldadura módulos OTR 4122' },
   { id: 'he2', trabId: 't3', fecha: '2026-10-20', horas: 2, tipo: 'Después del turno', estado: 'Ejecutada', motivo: 'Armado módulo 3/10' },

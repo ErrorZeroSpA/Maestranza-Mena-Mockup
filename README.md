@@ -112,3 +112,16 @@ La pantalla `/gantt` toma el modelo del prototipo OTR · Gantt V0.12.50 y tiene 
 - **Resumen por OTR (planificar):** el cronograma anterior, una barra por OTR, con el modo de planificación.
 
 Reglas aplicadas: un proceso con tres o más predecesores avanza cuando terminan al menos dos y solo llega al 100 % si terminan todos; no se registra avance si falta material o hay un control de calidad adjunto sin aprobar en el proceso anterior; la pausa y la detención exigen motivo. La dotación se calcula con la asistencia de Recursos Humanos. Los datos son de ejemplo y se generan en `src/lib/procesos.ts`.
+
+## Agendas, horarios y calendario (RR. HH. y Máquinas)
+
+- **RR. HH.** tiene seis pestañas: Agenda lineal, Trabajadores y asistencia, Horarios, Calendario, Hora hombre y Horas extraordinarias.
+  - **Agenda lineal:** una fila por trabajador, con las reservas de todas las OTR en el día elegido (70 px por hora, jornada desde las 08:00). Muestra las horas sin reservar, marca a los ausentes con sus reservas por reprogramar y pinta en rojo los cruces. Al hacer clic en una barra se abre la ficha del proceso en el Centro de procesos.
+  - **Asistencia:** cinco estados (Presente, Ausente, Licencia, Permiso, Vacaciones) con motivo. Si la persona tiene reservas, avisa que hay que reprogramar; no las borra.
+  - **Horarios:** grupos A y B con jornada por día y almuerzo escalonado. Horas netas = (término − inicio − almuerzo) ÷ 60.
+  - **Calendario:** grilla mensual con feriados, medios días y días no laborables. Avisa de las reservas en días sin jornada.
+  - **Hora hombre:** sueldo ÷ horas netas del mes (contractual) y con 15 % de adicional del empleador (empresa). Los sueldos son supuestos.
+  - **Horas extra:** se validan el tipo contra el día (fin de semana o feriado), el máximo de 2 h antes o después del turno y 8 h en días sin jornada, la asistencia del día y los duplicados. Pueden asociarse a un proceso.
+- **Máquinas** suma la vista Agenda de equipos: línea de tiempo del día por equipo y una tabla de 7 días con el porcentaje de ocupación. Las reservas salen de los procesos del Centro de procesos (taller → equipos) y las máquinas detenidas o en mantención quedan bloqueadas. Si dos procesos se cruzan en un equipo, se apilan y se marcan en rojo.
+
+Los horarios, las excepciones de calendario y los sueldos están en `src/lib/horarios.ts`. Por ahora el Centro de procesos usa la jornada estándar (lun 7 h, mar–jue 9 h, vie 6 h) y no lee estas excepciones.
