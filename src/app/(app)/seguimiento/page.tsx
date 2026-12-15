@@ -5,6 +5,7 @@ import { ActionIcon, Button, Checkbox, Drawer, Select, SegmentedControl, Tabs, T
 import { useMediaQuery } from '@mantine/hooks';
 import { IconSearch, IconPackage, IconClockHour4, IconArrowsExchange, IconReportMoney, IconAlertTriangle, IconCamera, IconShare3, IconPencil, IconTrash, IconDownload, IconQrcode, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import Link from 'next/link';
+import { FlujoOtr } from '@/components/FlujoOtr';
 import { PageHead } from '@/components/PageHead';
 import { toastUndo } from '@/lib/undo';
 import { ETAPAS, Etapa } from '@/lib/mock';
@@ -73,6 +74,11 @@ function Detalle({ o, onCubicar, onShare, flat }: { o: Otr; onCubicar: (o: Otr) 
       <section className={classes.sec}>
         <span className="cap">Ruta de producción</span>
         <RouteRibbon current={estacion(o)} />
+      </section>
+
+      <section className={classes.sec}>
+        <span className="cap">Flujo de la orden · 11 etapas</span>
+        <FlujoOtr o={o} />
       </section>
 
       {o.comercial && <p className={classes.note}><b>Comercial</b>{o.comercial}</p>}

@@ -180,6 +180,8 @@ export const COT_SEED: Cotizacion[] = [
     { id: 'kl4', descripcion: 'Canal 150×75×6', cant: 14, costo: 70330 }, { id: 'kl5', descripcion: 'Pernería M20 galv.', cant: 120, costo: 1600 }] },
   { id: 'k3', numero: 'COT-2026-124', clienteId: 'c5', titulo: 'Reparación testeras (repetición)', estado: 'Borrador', fecha: '2026-10-20', plazoDias: 21, horas: 44, tarifa: 16000, indirectos: 8, margen: 30, lineas: [{ id: 'kl6', descripcion: 'Plancha inox 304 6 mm', cant: 2, costo: 538900 }] },
   { id: 'k4', numero: 'COT-2026-109', clienteId: 'c3', titulo: 'Conectores galvanizados P6', estado: 'Rechazada', fecha: '2026-09-28', plazoDias: 30, horas: 60, tarifa: 15000, indirectos: 10, margen: 32, lineas: [{ id: 'kl7', descripcion: 'Plancha galvanizada 10 mm', cant: 8, costo: 455000 }] },
+  { id: 'k5', numero: 'COTMAN-2026-014', clienteId: 'c1', titulo: 'Mantención de enrolladora de planta', estado: 'Borrador', fecha: '2026-10-19', plazoDias: 12, horas: 36, tarifa: 16000, indirectos: 8, margen: 0, lineas: [{ id: 'kl8', descripcion: 'Rodamientos y retenes', cant: 1, costo: 640000 }] },
+  { id: 'k6', numero: 'COTINT-2026-003', clienteId: 'c1', titulo: 'Mejora de la línea de granallado', estado: 'Borrador', fecha: '2026-10-15', plazoDias: 25, horas: 80, tarifa: 15000, indirectos: 10, margen: 0, lineas: [{ id: 'kl9', descripcion: 'Boquillas y mangueras de granalla', cant: 1, costo: 480000 }, { id: 'kl10', descripcion: 'Granalla de acero S330', cant: 20, costo: 52000 }] },
 ];
 
 // ---- Compras ----

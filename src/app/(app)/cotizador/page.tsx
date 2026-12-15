@@ -9,17 +9,18 @@ import { IconCalculator, IconCopy, IconDotsVertical, IconFileInvoice, IconPlus, 
 import { PageHead } from '@/components/PageHead';
 import { EmptyState } from '@/components/EmptyState';
 import { RowsSkeleton } from '@/components/Skeletons';
-import { CLP, CotLinea, Cotizacion, EstadoCot, RUTA } from '@/lib/mock';
+import { CLP, CotLinea, Cotizacion, EstadoCot } from '@/lib/mock';
 import { cfg, useConfig, clienteStore, cotStore, cubStore, HOY, logEvent, otrStore, semaforo, uid } from '@/lib/data';
 import { imprimirCotizacion, totales } from '@/lib/cotizar';
+import { crearOtr, diasVigencia, estadoCot, etapasDe, flujoStore, nuevoFlujo, sincronizar, TipoCot } from '@/lib/flujo';
+import { PanelFlujo } from './Flujo';
 import { usePerm } from '@/lib/roles';
 import { useReady } from '@/lib/ready';
 import { toastUndo } from '@/lib/undo';
 import classes from './cotizador.module.css';
 
-const ESTADOS: EstadoCot[] = ['Borrador', 'Enviada', 'Aprobada', 'Rechazada'];
 const TONO: Record<EstadoCot, string> = { Borrador: 'gray', Enviada: 'blue', Aprobada: 'teal', Rechazada: 'red' };
-const nueva = (n: number, clienteId: string): Cotizacion => ({ id: uid('k'), numero: `COT-2026-${n}`, clienteId, titulo: '', estado: 'Borrador', fecha: HOY, plazoDias: 30, lineas: [], horas: 40, tarifa: cfg().tarifaHH, indirectos: 10, margen: cfg().margenObjetivo });
+const nueva = (n: number, clienteId: string, tipo: TipoCot = 'COT'): Cotizacion => ({ id: uid('k'), numero: `${tipo}-2026-${n}`, clienteId, titulo: '', estado: 'Borrador', fecha: HOY, plazoDias: 30, lineas: [], horas: 40, tarifa: cfg().tarifaHH, indirectos: 10, margen: cfg().margenObjetivo });
 
 export default function CotizadorPage() {
   const can = usePerm();
@@ -28,6 +29,8 @@ export default function CotizadorPage() {
   const cots = cotStore.use();
   const clientes = clienteStore.use();
   const otrs = otrStore.use();
+  const flujos = flujoStore.use();
+  const [tipoNueva, setTipoNueva] = useState<TipoCot>('COT');
   const [ed, setEd] = useState<Cotizacion | null>(null);
   const [nuevaL, setNuevaL] = useState({ descripcion: '', cant: 1 as number | string, costo: 0 as number | string });
   const edita = can('cotiza.edit');
@@ -43,33 +46,34 @@ export default function CotizadorPage() {
     if (!ed) return;
     if (!ed.titulo.trim() || !ed.clienteId) return notifications.show({ message: 'Indica cliente y título.', color: 'orange' });
     const existe = cotStore.get().some((c) => c.id === ed.id);
-    if (existe) cotStore.update(ed.id, ed); else { cotStore.add(ed); logEvent(`Cotización ${ed.numero} creada`, 'cliente'); }
-    notifications.show({ title: 'Cotización guardada', message: `${ed.numero} · ${CLP(totales(ed).venta)}`, color: 'teal' });
+    if (existe) cotStore.update(ed.id, ed); else { cotStore.add(ed); nuevoFlujo(ed, tipoNueva); logEvent(`Cotización ${ed.numero} creada`, 'cliente'); }
+    const aviso = existe ? sincronizar(ed) : null;
+    notifications.show({ title: 'Cotización guardada', message: aviso ?? `${ed.numero} · ${CLP(totales(ed).venta)}`, color: aviso ? 'orange' : 'teal', autoClose: aviso ? 7000 : 4000 });
     setEd(null);
   };
   const duplicar = (c: Cotizacion) => { const n = cots.length + 118; cotStore.add({ ...c, id: uid('k'), numero: `COT-2026-${n}`, estado: 'Borrador', fecha: HOY, otrId: undefined, lineas: c.lineas.map((l) => ({ ...l, id: uid('kl') })) }); notifications.show({ message: 'Cotización duplicada como borrador.', color: 'teal' }); };
   const borrar = (c: Cotizacion) => modals.openConfirmModal({ title: 'Eliminar cotización', children: <Text size="sm">Se eliminará {c.numero}.</Text>, labels: { confirm: 'Eliminar', cancel: 'Cancelar' }, confirmProps: { color: 'red' }, onConfirm: () => { const snap = cotStore.get(); cotStore.remove(c.id); toastUndo('Cotización eliminada', c.numero, () => cotStore.restore(snap)); } });
 
-  /** Cotización aprobada → OTR con su cubicación inicial, venta y horas/materiales estimados. */
+  /** Cotizaciones aprobadas antes del flujo y sin orden: se convierten a mano. */
   const aOtr = (c: Cotizacion) => {
-    const t = totales(c);
-    const numero = Math.max(...otrs.map((o) => o.otr), 4500) + 1;
-    const dias = c.plazoDias;
-    const fin = new Date(new Date(HOY + 'T12:00:00Z').getTime() + dias * 86400000).toISOString().slice(0, 10);
-    const id = uid('o');
-    otrStore.add({ id, otr: numero, titulo: c.titulo.toUpperCase(), cliente: (cli(c.clienteId)?.nombre ?? 'CLIENTE').toUpperCase(), area: 'Fabricación y Estructuras', hito: RUTA[0], etapa: 'ingreso', avance: 0, iq: 100, plazoDias: dias, entrega: fin.split('-').reverse().join('-'), pendientes: ['Packing List', 'Carta Gantt'], semaforo: semaforo({ avance: 0, plazoDias: dias }), inicio: HOY, fin, venta: t.venta, hhEst: c.horas, matEst: t.mat, cubPaso: 0 });
-    c.lineas.forEach((l) => cubStore.add({ id: uid('l'), otrId: id, codigo: '', descripcion: l.descripcion, cant: l.cant, categoria: 'Otro', costo: l.costo }));
-    cotStore.update(c.id, { otrId: id });
-    logEvent(`Cotización ${c.numero} aprobada → OTR ${numero}`, 'otr', id);
-    notifications.show({ title: 'OTR creada desde la cotización', message: `OTR ${numero} · ${CLP(t.venta)}. Revísala en Seguimiento.`, color: 'teal' });
+    const id = crearOtr(c);
+    const o = otrStore.get().find((x) => x.id === id);
+    notifications.show({ title: 'OTR creada desde la cotización', message: `OTR ${o?.otr} · ${CLP(totales(c).venta)}. Revísala en Seguimiento.`, color: 'teal' });
   };
 
+  const existeEd = !!ed && cots.some((c) => c.id === ed.id);
+  const flujoEd = ed ? flujos.find((f) => f.id === ed.id) : undefined;
+  const bloqueadaEd = !!flujoEd && flujoEd.etapa >= (flujoEd.tipo === 'COT' ? 6 : 5);
   const t = ed ? totales(ed) : null;
   const setL = (id: string, patch: Partial<CotLinea>) => ed && setEd({ ...ed, lineas: ed.lineas.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
 
   return (
     <>
-      <PageHead title="Cotizador" sub={`${cots.length} cotizaciones · de la cotización a la OTR`} right={edita ? <Button color="forja" leftSection={<IconPlus size={16} />} onClick={() => setEd(nueva(cots.length + 118, clientes[0]?.id ?? ''))}>Nueva cotización</Button> : undefined} />
+      <PageHead title="Cotizador" sub={`${cots.length} cotizaciones · de la cotización a la OTR`} right={edita ? <Menu position="bottom-end" withinPortal><Menu.Target><Button color="forja" leftSection={<IconPlus size={16} />}>Nueva cotización</Button></Menu.Target><Menu.Dropdown>
+        <Menu.Item onClick={() => { setTipoNueva('COT'); setEd(nueva(cots.length + 118, clientes[0]?.id ?? '', 'COT')); }}>COT · cotización a cliente</Menu.Item>
+        <Menu.Item onClick={() => { setTipoNueva('COTMAN'); setEd(nueva(cots.length + 14, clientes[0]?.id ?? '', 'COTMAN')); }}>COTMAN · mantención</Menu.Item>
+        <Menu.Item onClick={() => { setTipoNueva('COTINT'); setEd(nueva(cots.length + 3, clientes[0]?.id ?? '', 'COTINT')); }}>COTINT · proyecto interno</Menu.Item>
+      </Menu.Dropdown></Menu> : undefined} />
       <div className={classes.kpis}>
         <div><span className="cap">Por responder</span><b className="num">{CLP(kpi.env)}</b></div>
         <div><span className="cap">Aprobado</span><b className="num">{CLP(kpi.apr)}</b></div>
@@ -90,7 +94,19 @@ export default function CotizadorPage() {
                 <button className={classes.name} onClick={() => edita && setEd(c)} disabled={!edita}>
                   <b>{c.titulo}</b><small>{cli(c.clienteId)?.nombre ?? '—'} · {c.fecha.split('-').reverse().join('-')} · {c.plazoDias} d</small>
                 </button>
-                <span><Badge color={TONO[c.estado]} variant="light" radius="xs">{c.estado}</Badge>{c.otrId && <Link className={classes.otr} href={`/seguimiento?otr=${c.otrId}`}>OTR →</Link>}</span>
+                <span>
+                  {(() => {
+                    const f = flujos.find((x) => x.id === c.id);
+                    const est = f ? estadoCot(f) : c.estado;
+                    const dv = f ? diasVigencia(f) : null;
+                    return (
+                      <>
+                        <Badge color={TONO[est]} variant="light" radius="xs">{est}</Badge>{c.otrId && <Link className={classes.otr} href={`/seguimiento?otr=${c.otrId}`}>OTR →</Link>}
+                        {f && <small className={classes.etapaTag} style={{ display: 'block', marginTop: 3 }}>{f.tipo} · {f.etapa >= (f.tipo === 'COT' ? 7 : 5) ? 'convertida' : `etapa ${f.etapa}: ${etapasDe(f)[f.etapa - 1]}`}{f.etapa === 6 && f.decision !== 'Rechazada' && dv !== null && <em className={classes.vig} data-t={dv < 0 ? 'crit' : dv <= 2 ? 'warn' : undefined} style={{ fontStyle: 'normal' }}>{dv < 0 ? 'vencida' : `vence en ${dv} d`}</em>}</small>}
+                      </>
+                    );
+                  })()}
+                </span>
                 <span className="num">{CLP(tt.venta)}</span>
                 <span className="num">{c.margen}%</span>
                 <Menu position="bottom-end" withinPortal>
@@ -98,7 +114,7 @@ export default function CotizadorPage() {
                   <Menu.Dropdown>
                     <Menu.Item leftSection={<IconPrinter size={14} />} onClick={() => imprimirCotizacion(c, cli(c.clienteId))}>Imprimir / PDF</Menu.Item>
                     {edita && <Menu.Item leftSection={<IconCopy size={14} />} onClick={() => duplicar(c)}>Duplicar</Menu.Item>}
-                    {edita && c.estado === 'Aprobada' && !c.otrId && <Menu.Item leftSection={<IconRocket size={14} />} onClick={() => aOtr(c)}>Convertir en OTR</Menu.Item>}
+                    {edita && (flujos.find((x) => x.id === c.id)?.etapa ?? 0) >= 7 && !c.otrId && <Menu.Item leftSection={<IconRocket size={14} />} onClick={() => aOtr(c)}>Convertir en OTR</Menu.Item>}
                     {edita && <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={() => borrar(c)}>Eliminar</Menu.Item>}
                   </Menu.Dropdown>
                 </Menu>
@@ -110,11 +126,14 @@ export default function CotizadorPage() {
 
       <Drawer opened={!!ed} onClose={() => setEd(null)} position="right" size="min(980px, 100vw)" padding="xl" title={<b style={{ fontSize: 18 }}>{ed?.numero}</b>}>
         {ed && t && (
+          <>
+          {existeEd && <PanelFlujo cot={cots.find((x) => x.id === ed.id)!} sucia={JSON.stringify(ed) !== JSON.stringify(cots.find((x) => x.id === ed.id))} />}
+          {bloqueadaEd && <p className={classes.aviso} data-t="warn">La oferta ya está publicada: no se pueden editar los datos. Si el cliente pide cambios, la cotización vuelve a la etapa que corresponde.</p>}
           <div className={classes.editor}>
-            <div className={classes.form}>
+            <fieldset className={classes.form} disabled={bloqueadaEd || !edita} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
               <div className={classes.row2}>
                 <Select label="Cliente" searchable allowDeselect={false} value={ed.clienteId} onChange={(v) => v && setEd({ ...ed, clienteId: v })} data={clientes.map((c) => ({ value: c.id, label: c.nombre }))} />
-                <Select label="Estado" allowDeselect={false} value={ed.estado} onChange={(v) => v && setEd({ ...ed, estado: v as EstadoCot })} data={ESTADOS} />
+                <div><span className="cap">Estado</span><div style={{ marginTop: 8 }}><Badge color={TONO[flujoEd ? estadoCot(flujoEd) : ed.estado]} variant="light" radius="xs">{flujoEd ? estadoCot(flujoEd) : 'Borrador'}</Badge></div></div>
               </div>
               <TextInput label="Trabajo" required value={ed.titulo} onChange={(e) => setEd({ ...ed, titulo: e.currentTarget.value })} />
 
@@ -150,7 +169,7 @@ export default function CotizadorPage() {
                 <NumberInput label="Margen %" min={0} max={80} value={ed.margen} onChange={(v) => setEd({ ...ed, margen: Number(v) || 0 })} />
               </div>
               <NumberInput label="Plazo de entrega (días)" min={1} w={200} value={ed.plazoDias} onChange={(v) => setEd({ ...ed, plazoDias: Number(v) || 1 })} />
-            </div>
+            </fieldset>
 
             <aside className={classes.sum}>
               <span className="cap">Precio de venta (neto)</span>
@@ -167,6 +186,7 @@ export default function CotizadorPage() {
               <Button variant="default" leftSection={<IconPrinter size={15} />} onClick={() => imprimirCotizacion(ed, cli(ed.clienteId))}>Vista del cliente (PDF)</Button>
             </aside>
           </div>
+          </>
         )}
       </Drawer>
     </>

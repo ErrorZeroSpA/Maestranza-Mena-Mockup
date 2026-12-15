@@ -38,3 +38,12 @@ export function imprimirCotizacion(c: Cotizacion, cli?: Cliente) {
   <footer>Documento generado desde SGO · Maestranza Mena</footer><script>setTimeout(()=>window.print(),300)</script></html>`);
   w.document.close();
 }
+
+/** Líneas que ve el cliente: sin costos internos ni margen. */
+export function itemsCliente(c: Pick<Cotizacion, 'lineas' | 'horas' | 'tarifa' | 'indirectos' | 'margen'>) {
+  const t = totales(c);
+  const k = t.venta / (t.mat + t.mo || 1);
+  const items = [...c.lineas.map((l) => ({ descripcion: l.descripcion, cant: l.cant, unit: Math.round(l.costo * k) })), { descripcion: 'Mano de obra y fabricación', cant: 1, unit: Math.round(t.mo * k) }];
+  const neto = items.reduce((a, i) => a + i.cant * i.unit, 0);
+  return { items, neto };
+}

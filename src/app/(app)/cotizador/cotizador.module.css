@@ -34,3 +34,28 @@
 .sum dd { margin: 0; font-weight: 700; }
 .util dd { color: var(--mm-forge); }
 @media (max-width: 62em) { .th { display: none; } .row { grid-template-columns: 1fr auto; } .row > :nth-child(1), .row > :nth-child(5) { display: none; } .editor { grid-template-columns: 1fr; } .grid4 { grid-template-columns: 1fr 1fr; } .kpis { grid-template-columns: 1fr 1fr; } .kpis > div { border-bottom: 1px solid var(--mm-line); } }
+
+/* flujo de etapas */
+.flujo { border: 1px solid var(--mm-line-strong); border-radius: var(--mm-r-lg); padding: 14px; margin-bottom: 16px; background: var(--mm-card); }
+.flujoHead { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.aviso { margin: 8px 0; padding: 7px 11px; border-radius: var(--mm-r-sm); font-size: 13px; background: var(--mm-tint-1); color: var(--mm-ink-2); }
+.aviso[data-t='ok'] { background: var(--mm-ok-bg); color: var(--mm-ok); }
+.aviso[data-t='warn'] { background: var(--mm-warn-bg); color: var(--mm-warn-ink); }
+.aviso[data-t='crit'] { background: var(--mm-crit-bg); color: var(--mm-crit); font-weight: 600; }
+.falta { margin: 8px 0; padding: 8px 11px 8px 28px; background: var(--mm-warn-bg); color: var(--mm-warn-ink); border-radius: var(--mm-r-sm); font-size: 13px; }
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin: 8px 0; }
+.revision { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.revision th { text-align: left; font-size: 11px; color: var(--mm-ink-3); padding: 4px; }
+.revision td { padding: 4px; border-top: 1px dashed var(--mm-line); }
+.hist { margin-top: 8px; font-size: 12.5px; }
+.hist summary { cursor: pointer; color: var(--mm-ink-3); }
+.hist ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+.hist em { font-style: normal; color: var(--mm-ink-3); }
+.portal { display: grid; gap: 10px; }
+.portal h3 { margin: 0; font-size: 18px; }
+.portal p { margin: 0; }
+.totalPortal { text-align: right; }
+.etapaTag { font-size: 12px; font-weight: 700; color: var(--mm-ink-2); }
+.vig { margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--mm-ok-bg); color: var(--mm-ok); }
+.vig[data-t='warn'] { background: var(--mm-warn-bg); color: var(--mm-warn-ink); }
+.vig[data-t='crit'] { background: var(--mm-crit-bg); color: var(--mm-crit); }

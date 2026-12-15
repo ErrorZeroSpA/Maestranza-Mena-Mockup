@@ -15,6 +15,7 @@ import { faltantes } from '@/lib/stock';
 import { usePerm } from '@/lib/roles';
 import { toastUndo } from '@/lib/undo';
 import classes from './compras.module.css';
+import { Requerimientos } from './Requerimientos';
 
 const TONO: Record<OC['estado'], string> = { Borrador: 'gray', Enviada: 'blue', 'Recibida parcial': 'yellow', Recibida: 'teal' };
 const totalOC = (o: OC) => o.lineas.reduce((a, l) => a + l.cant * l.precio, 0);
@@ -96,10 +97,12 @@ function Inner() {
     <>
       <PageHead title="Compras" sub={`${sugerencias.length} materiales por reponer · ${ocs.filter((o) => o.estado === 'Enviada' || o.estado === 'Recibida parcial').length} órdenes en camino`} />
       <nav className={classes.tabs} aria-label="Secciones de compras">
-        {[['reposicion', `Reposición (${sugerencias.length})`], ['ordenes', `Órdenes de compra (${ocs.length})`], ['proveedores', `Proveedores (${provs.length})`]].map(([k, l]) => (
+        {[['requerimientos', 'Requerimientos'], ['reposicion', `Reposición (${sugerencias.length})`], ['ordenes', `Órdenes de compra (${ocs.length})`], ['proveedores', `Proveedores (${provs.length})`]].map(([k, l]) => (
           <button key={k} data-on={tab === k || undefined} onClick={() => go(k)}>{l}</button>
         ))}
       </nav>
+
+      {tab === 'requerimientos' && <Requerimientos />}
 
       {tab === 'reposicion' && (sugerencias.length === 0 ? (
         <EmptyState icon={<IconShoppingCart size={32} stroke={1.4} />} title="Nada que reponer" text="Ningún material está bajo el mínimo ni falta para una cubicación aprobada." />

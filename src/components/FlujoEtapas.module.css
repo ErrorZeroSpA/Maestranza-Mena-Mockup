@@ -1,0 +1,16 @@
+.flujo { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.paso { flex: 1 1 108px; min-width: 100px; text-align: left; border: 1px solid var(--mm-line-strong); background: var(--mm-surface); padding: 7px 9px; border-radius: var(--mm-r-sm); font: inherit; color: var(--mm-ink); display: grid; gap: 1px; position: relative; }
+button.paso { cursor: pointer; }
+button.paso:hover { background: var(--mm-hl); }
+.paso b { font-size: 12px; line-height: 1.2; }
+.paso small { font-size: 10.5px; color: var(--mm-ink-3); }
+.paso em { font-style: normal; font-weight: 800; font-size: 12px; }
+.paso[data-e='ok'] { background: var(--mm-ok-bg); border-color: color-mix(in srgb, var(--mm-ok) 45%, transparent); }
+.paso[data-e='ok'] em { color: var(--mm-ok); }
+.paso[data-e='pend'] { background: var(--mm-warn-bg); border-color: var(--mm-warn); }
+.paso[data-e='pend'] em { color: var(--mm-warn-ink); }
+.paso[data-e='espera'] { background: var(--mm-tint-1); }
+.paso[data-e='espera'] em { color: var(--mm-ink-4); }
+.paso[data-actual] { box-shadow: 0 0 0 2px var(--mm-forge); }
+.paso[data-rojo] { background: var(--mm-crit-bg); border-color: var(--mm-crit); }
+.paso[data-rojo] em { color: var(--mm-crit); }

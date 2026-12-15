@@ -125,3 +125,13 @@ Reglas aplicadas: un proceso con tres o más predecesores avanza cuando terminan
 - **Máquinas** suma la vista Agenda de equipos: línea de tiempo del día por equipo y una tabla de 7 días con el porcentaje de ocupación. Las reservas salen de los procesos del Centro de procesos (taller → equipos) y las máquinas detenidas o en mantención quedan bloqueadas. Si dos procesos se cruzan en un equipo, se apilan y se marcan en rojo.
 
 Los horarios, las excepciones de calendario y los sueldos están en `src/lib/horarios.ts`. Por ahora el Centro de procesos usa la jornada estándar (lun 7 h, mar–jue 9 h, vie 6 h) y no lee estas excepciones.
+
+## Flujo comercial y de compras (Cotizador, Compras, Seguimiento)
+
+- **Cotización de 7 etapas con compuertas** (`src/lib/flujo.ts`): Comercial recibe, OT cubica, AD cotiza, OT revisa, Comercial define margen y oferta, Cliente decide, OTR. Cada etapa muestra qué falta y solo avanza si se cumple la condición (informe técnico liberado, todas las líneas con precio, líneas revisadas y costo base conciliado, margen y vigencia definidos).
+- **Huellas de datos**: la conciliación de costo y la oferta publicada guardan una huella. Si se edita una línea, las horas, el margen o el plazo, la conciliación o la oferta se invalidan y la cotización retrocede.
+- **Portal del cliente (simulado)**: muestra la oferta sin costos ni margen. El cliente acepta (crea la OTR), rechaza, pide cambio técnico o comercial (sube la revisión y vuelve a la etapa que corresponde) o solicita renovar si venció.
+- **COTMAN y COTINT**: flujo corto de 4 pasos que termina en autorización interna (Gerencia) y crea la orden de mantención o de proyecto interno.
+- **Requerimientos de compra** (Compras, pestaña nueva): por cotizar, cotización recibida, esperando aprobación, hacer OC, OC emitida, en transporte, recepción aprobada o rechazada. Oficina Técnica aprueba o devuelve cada oferta, Finanzas autoriza con una huella del material, la cantidad y el precio, y el rechazo de una recepción exige motivo.
+- **Ficha de OTR de 11 etapas** (Seguimiento): las etapas 1 a 7 salen de la cotización y de la 8 a la 11 de los requerimientos. Las OTR anteriores al flujo se marcan como "sin cotización registrada".
+- Se omiten los niveles de urgencia y económicos (U1–U3, E1–E3) del prototipo.
