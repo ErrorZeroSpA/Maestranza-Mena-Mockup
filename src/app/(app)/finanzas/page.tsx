@@ -9,6 +9,14 @@ import { HOY, diasHasta, logEvent, ocStore, otrStore, provStore } from '@/lib/da
 import { createStore } from '@/lib/store';
 import { usePerm } from '@/lib/roles';
 import { SALDO_INICIAL, cajaStore, clp } from '@/lib/spec';
+import { resumenMensual } from '@/lib/caja';
+import { procStore, hhTrab } from '@/lib/procesos';
+import { montoReq, reqStore } from '@/lib/requerimientos';
+import { Caja120 } from './Caja120';
+import mine from './finanzas.module.css';
+
+const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const nombreMes = (ym: string) => `${MES[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`;
 
 const TARIFA_HH = 15000;
 const autStore = createStore<{ id: string }>([{ id: 'oc1' }, { id: 'oc2' }]);
@@ -21,6 +29,9 @@ export default function FinanzasPage() {
   const provs = provStore.use();
   const otrs = otrStore.use();
   const aut = autStore.use();
+  const procs = procStore.use();
+  const reqs = reqStore.use();
+  const resumen = useMemo(() => resumenMensual(caja), [caja]);
 
   const liq = caja.filter((m) => m.estado === 'Liquidado');
   const saldo = SALDO_INICIAL + liq.reduce((a, m) => a + (m.tipo === 'Ingreso' ? m.monto : -m.monto), 0);
@@ -69,6 +80,8 @@ export default function FinanzasPage() {
       <Tabs defaultValue="caja" keepMounted={false}>
         <Tabs.List mb="md">
           <Tabs.Tab value="caja">Flujo de caja</Tabs.Tab>
+          <Tabs.Tab value="c120">Caja a 120 días</Tabs.Tab>
+          <Tabs.Tab value="cont">Resumen contable</Tabs.Tab>
           <Tabs.Tab value="rent">Rentabilidad por OTR</Tabs.Tab>
           <Tabs.Tab value="aut">Autorización de compras</Tabs.Tab>
         </Tabs.List>
@@ -110,6 +123,33 @@ export default function FinanzasPage() {
           </section>
         </Tabs.Panel>
 
+        <Tabs.Panel value="c120"><Caja120 caja={caja} /></Tabs.Panel>
+
+        <Tabs.Panel value="cont">
+          <section className={classes.panel}>
+            <div className={classes.scroll}>
+              <table className={classes.tbl}>
+                <thead><tr><th>Mes</th><th className={classes.r}>Ingresos netos</th><th className={classes.r}>Egresos netos</th><th className={classes.r}>Resultado</th><th className={classes.r}>IVA débito</th><th className={classes.r}>IVA crédito</th><th className={classes.r}>IVA a pagar</th></tr></thead>
+                <tbody>
+                  {resumen.map((r) => (
+                    <tr key={r.mes}>
+                      <td><b>{nombreMes(r.mes)}</b></td>
+                      <td className={`${classes.r} num ${classes.pos}`}>{clp(r.ing)}</td><td className={`${classes.r} num ${classes.neg}`}>{clp(r.egr)}</td>
+                      <td className={`${classes.r} num ${r.ing - r.egr >= 0 ? classes.pos : classes.neg}`}>{clp(r.ing - r.egr)}</td>
+                      <td className={`${classes.r} num`}>{clp(r.ivaDeb)}</td><td className={`${classes.r} num`}>{clp(r.ivaCred)}</td>
+                      <td className={`${classes.r} num`}>{r.ivaDeb - r.ivaCred > 0 ? clp(r.ivaDeb - r.ivaCred) : <span className={classes.chip} data-tone="ok">Remanente {clp(r.ivaCred - r.ivaDeb)}</span>}</td>
+                    </tr>
+                  ))}
+                  <tr><td><b>Total</b></td>
+                    <td className={`${classes.r} num`}><b>{clp(resumen.reduce((a, r) => a + r.ing, 0))}</b></td><td className={`${classes.r} num`}><b>{clp(resumen.reduce((a, r) => a + r.egr, 0))}</b></td>
+                    <td className={`${classes.r} num`}><b>{clp(resumen.reduce((a, r) => a + r.ing - r.egr, 0))}</b></td><td colSpan={3} /></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <p className={classes.note}>Resumen referencial sobre los movimientos de caja, liquidados y proyectados. Las remuneraciones y los impuestos no llevan IVA. No reemplaza la contabilidad ni la declaración tributaria.</p>
+        </Tabs.Panel>
+
         <Tabs.Panel value="rent">
           <section className={classes.panel}>
             <div className={classes.scroll}>
@@ -129,7 +169,33 @@ export default function FinanzasPage() {
               </table>
             </div>
           </section>
-          <p className={classes.note}>Costo estimado = materiales cotizados + HH estimadas × tarifa promedio ({clp(TARIFA_HH)}). El cierre económico real se calcula con las horas y compras imputadas.</p>
+          <section className={classes.panel}>
+            <header><h2>Cierre por OTR</h2><span className="cap">lo cobrado, lo comprado y las horas trabajadas hasta hoy</span></header>
+            <div className={classes.scroll}>
+              <table className={`${classes.tbl} ${mine.cierre}`}>
+                <thead><tr><th>OTR</th><th className={classes.r}>Cobrado</th><th className={classes.r}>Por cobrar</th><th className={classes.r}>Compras</th><th className={classes.r}>Horas trabajadas</th><th className={classes.r}>Margen real a hoy</th></tr></thead>
+                <tbody>
+                  {rent.map(({ o, margen }) => {
+                    const ref = `OTR ${o.otr}`;
+                    const cobrado = caja.filter((m) => m.tipo === 'Ingreso' && m.estado === 'Liquidado' && m.referencia === ref).reduce((a, m) => a + m.monto, 0);
+                    const xcobrar = caja.filter((m) => m.tipo === 'Ingreso' && m.estado === 'Proyectado' && m.referencia === ref).reduce((a, m) => a + m.monto, 0);
+                    const compras = reqs.filter((r) => r.otrId === o.id && ['ocEmitida', 'transporte', 'recibido'].includes(r.estado)).reduce((a, r) => a + montoReq(r), 0);
+                    const horas = procs.filter((p) => p.otrId === o.id).reduce((a, p) => a + hhTrab(p), 0);
+                    const real = (o.venta ?? 0) - compras - horas * TARIFA_HH;
+                    return (
+                      <tr key={o.id}>
+                        <td><b className="num">OTR {o.otr}</b><small>{o.titulo.slice(0, 44)}</small></td>
+                        <td className={`${classes.r} num`}>{clp(cobrado)}</td><td className={`${classes.r} num`}>{clp(xcobrar)}</td>
+                        <td className={`${classes.r} num`}>{clp(compras)}</td><td className={`${classes.r} num`}>{Math.round(horas)} h<small>{clp(horas * TARIFA_HH)}</small></td>
+                        <td className={`${classes.r} num ${real >= 0 ? classes.pos : classes.neg}`}>{clp(real)}<small>estimado {clp(margen)}</small></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <p className={classes.note}>Costo estimado = materiales cotizados + HH estimadas × tarifa promedio ({clp(TARIFA_HH)}). El margen real a hoy resta a la venta las compras con OC emitida y las horas trabajadas en los procesos; mejora o empeora a medida que avanza la obra.</p>
         </Tabs.Panel>
 
         <Tabs.Panel value="aut">

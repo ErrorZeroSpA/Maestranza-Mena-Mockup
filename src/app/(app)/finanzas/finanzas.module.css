@@ -1,0 +1,18 @@
+.kp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 10px; }
+.kp > div { display: grid; gap: 2px; }
+.kp b { font-size: 20px; font-weight: 800; }
+.kp b[data-neg] { color: var(--mm-crit); }
+.kp small { color: var(--mm-ink-3); font-size: 12px; }
+.chart { width: 100%; height: auto; display: block; touch-action: none; }
+.grid { stroke: var(--mm-line); stroke-width: 1; }
+.zero { stroke: var(--mm-ink-3); stroke-width: 1.2; }
+.tick { font-size: 11px; fill: var(--mm-ink-3); font-family: var(--font-mono); }
+.neg { fill: var(--mm-crit-bg); }
+.serie { fill: none; stroke: var(--mm-forge); stroke-width: 2.4; stroke-linejoin: round; }
+.base { fill: none; stroke: var(--mm-ink-4); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.pt { fill: var(--mm-forge); stroke: #fff; stroke-width: 2; }
+.ptNeg { fill: var(--mm-crit); stroke: #fff; stroke-width: 2; }
+.cursor { stroke: var(--mm-ink-3); stroke-dasharray: 2 3; }
+.lectura { min-height: 22px; font-size: 13px; margin-top: 6px; }
+.cierre td small { display: block; color: var(--mm-ink-3); font-size: 12px; }
+@media (max-width: 48em) { .kp { grid-template-columns: repeat(2, 1fr); } }

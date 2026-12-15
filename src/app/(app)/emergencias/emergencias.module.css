@@ -1,0 +1,12 @@
+.mini { position: relative; margin: 8px 0; padding: 6px 0; }
+.urg { position: absolute; top: -4px; bottom: -4px; background: var(--mm-crit-bg); border-left: 2px solid var(--mm-crit); display: block; }
+.fila { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 6px; height: 26px; position: relative; }
+.lbl { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pista { position: relative; height: 18px; }
+.antes, .despues { position: absolute; height: 7px; border-radius: 3px; display: block; }
+.antes { top: 1px; background: var(--mm-ink-4); opacity: .55; }
+.despues { top: 10px; background: var(--mm-forge); }
+.kAntes, .kDesp, .kUrg { display: inline-block; width: 14px; height: 7px; border-radius: 3px; vertical-align: middle; }
+.kAntes { background: var(--mm-ink-4); }
+.kDesp { background: var(--mm-forge); }
+.kUrg { background: var(--mm-crit-bg); border-left: 2px solid var(--mm-crit); }

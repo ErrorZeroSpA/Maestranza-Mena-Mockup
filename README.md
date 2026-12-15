@@ -135,3 +135,11 @@ Los horarios, las excepciones de calendario y los sueldos están en `src/lib/hor
 - **Requerimientos de compra** (Compras, pestaña nueva): por cotizar, cotización recibida, esperando aprobación, hacer OC, OC emitida, en transporte, recepción aprobada o rechazada. Oficina Técnica aprueba o devuelve cada oferta, Finanzas autoriza con una huella del material, la cantidad y el precio, y el rechazo de una recepción exige motivo.
 - **Ficha de OTR de 11 etapas** (Seguimiento): las etapas 1 a 7 salen de la cotización y de la 8 a la 11 de los requerimientos. Las OTR anteriores al flujo se marcan como "sin cotización registrada".
 - Se omiten los niveles de urgencia y económicos (U1–U3, E1–E3) del prototipo.
+
+## Finanzas y Emergencias sobre el Gantt
+
+- **Caja a 120 días** (`src/lib/caja.ts`): saldo diario con escenarios de atraso en los cobros (esperado, +15, +30 y +45 días). Muestra el saldo mínimo y su fecha, los días con caja negativa y el efecto del atraso; el gráfico permite ver cada día con sus movimientos. Los pagos se mantienen en su fecha y los proyectados vencidos se consideran hoy.
+- **Resumen contable mensual**: ingresos y egresos netos, resultado e IVA débito, crédito y a pagar. Es referencial: las remuneraciones y los impuestos no llevan IVA.
+- **Cierre por OTR** (en Rentabilidad): cobrado, por cobrar, compras con OC emitida, horas trabajadas en los procesos y margen real a hoy frente al estimado.
+- **Emergencias con el Gantt real** (`src/lib/emergencia.ts`): la urgencia ocupa un taller desde ahora durante las horas indicadas. Lo que está en curso no se interrumpe, lo que no ha partido se corre al término de la urgencia y se arrastra a sus sucesores. Muestra el antes y el después de cada proceso, la entrega de cada OTR afectada y si la urgencia llega a la fecha límite del cliente. Al autorizar, el plan se publica y los procesos quedan reprogramados en el Centro de procesos.
+- Los montos negativos se muestran como −$1.000.000.

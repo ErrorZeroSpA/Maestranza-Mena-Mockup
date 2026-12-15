@@ -41,6 +41,13 @@ export const CAJA_SEED: MovCaja[] = [
   { id: 'f8', fecha: '2026-11-06', tipo: 'Ingreso', concepto: 'Saldo final · Módulos escalera BHP', referencia: 'OTR 4122', monto: 11200000, estado: 'Proyectado' },
   { id: 'f9', fecha: '2026-11-10', tipo: 'Egreso', concepto: 'Arriendo de grúa y transporte', referencia: 'Varios', monto: 2150000, estado: 'Proyectado' },
   { id: 'f10', fecha: '2026-11-18', tipo: 'Ingreso', concepto: 'Hito 3 · Módulos escalera BHP', referencia: 'OTR 4122', monto: 14300000, estado: 'Proyectado' },
+  { id: 'f11', fecha: '2026-11-30', tipo: 'Egreso', concepto: 'Remuneraciones noviembre', referencia: 'Planilla', monto: 13100000, estado: 'Proyectado' },
+  { id: 'f12', fecha: '2026-12-04', tipo: 'Ingreso', concepto: 'Pago conectores galvanizados', referencia: 'OTR 4362', monto: 7400000, estado: 'Proyectado' },
+  { id: 'f13', fecha: '2026-12-15', tipo: 'Egreso', concepto: 'IVA y PPM del mes', referencia: 'Impuestos', monto: 3200000, estado: 'Proyectado' },
+  { id: 'f14', fecha: '2026-12-30', tipo: 'Egreso', concepto: 'Remuneraciones diciembre', referencia: 'Planilla', monto: 13400000, estado: 'Proyectado' },
+  { id: 'f15', fecha: '2027-01-12', tipo: 'Ingreso', concepto: 'Hito 1 · Cuña escoria CODELCO', referencia: 'OTR 4376', monto: 18500000, estado: 'Proyectado' },
+  { id: 'f16', fecha: '2027-01-20', tipo: 'Egreso', concepto: 'Acero y consumibles · enero', referencia: 'Varios', monto: 6200000, estado: 'Proyectado' },
+  { id: 'f17', fecha: '2027-01-29', tipo: 'Egreso', concepto: 'Remuneraciones enero', referencia: 'Planilla', monto: 13400000, estado: 'Proyectado' },
 ];
 export const SALDO_INICIAL = 9200000;
 
@@ -99,4 +106,4 @@ export const ubicStore = createStore(UBIC_SEED);
 export const movStore = createStore(MOV_SEED);
 export const emergStore = createStore(EMERG_SEED);
 
-export const clp = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
+export const clp = (n: number) => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL');
