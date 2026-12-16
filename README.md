@@ -143,3 +143,10 @@ Los horarios, las excepciones de calendario y los sueldos están en `src/lib/hor
 - **Cierre por OTR** (en Rentabilidad): cobrado, por cobrar, compras con OC emitida, horas trabajadas en los procesos y margen real a hoy frente al estimado.
 - **Emergencias con el Gantt real** (`src/lib/emergencia.ts`): la urgencia ocupa un taller desde ahora durante las horas indicadas. Lo que está en curso no se interrumpe, lo que no ha partido se corre al término de la urgencia y se arrastra a sus sucesores. Muestra el antes y el después de cada proceso, la entrega de cada OTR afectada y si la urgencia llega a la fecha límite del cliente. Al autorizar, el plan se publica y los procesos quedan reprogramados en el Centro de procesos.
 - Los montos negativos se muestran como −$1.000.000.
+
+## RR. HH. y Máquinas: contratos, remuneraciones, capacidades y hora máquina
+
+- **Capacidades**: función principal y secundarias por trabajador, catálogo ampliable y matriz de posibles reemplazos con la disponibilidad del día.
+- **Contratos** (solo quien administra RR. HH.): tipo, inicio, vencimiento, documento y alerta a 60 días. Datos ilustrativos.
+- **Remuneraciones** (solo quien administra RR. HH.): borrador mensual con sueldo, horas extra ejecutadas (recargo de 50 %), anticipos y descuentos. No calcula liquidaciones legales ni ejecuta pagos.
+- **Hora máquina** (Máquinas): recuperación del capital, mantención, energía y otros por equipo, con parámetros editables (`src/lib/horaMaquina.ts`). Valores de ejemplo.

@@ -16,6 +16,7 @@ import { horasEfectivas } from '@/lib/horarios';
 import { AgendaTrabajadores } from './Agenda';
 import { Calendario, Horarios } from './Horarios';
 import { HoraHombre } from './HoraHombre';
+import { Capacidades, Contratos, Remuneraciones } from './Personas';
 
 const ASIST: Asistencia[] = ['Presente', 'Ausente', 'Licencia', 'Permiso', 'Vacaciones'];
 const TIPOS: TipoHE[] = ['Antes del turno', 'Después del turno', 'Fin de semana'];
@@ -87,12 +88,18 @@ export default function RrhhPage() {
           <Tabs.Tab value="calendario">Calendario</Tabs.Tab>
           <Tabs.Tab value="hh">Hora hombre</Tabs.Tab>
           <Tabs.Tab value="he">Horas extraordinarias</Tabs.Tab>
+          <Tabs.Tab value="cap">Capacidades</Tabs.Tab>
+          {edita && <Tabs.Tab value="contratos">Contratos</Tabs.Tab>}
+          {edita && <Tabs.Tab value="pagos">Remuneraciones</Tabs.Tab>}
         </Tabs.List>
 
         <Tabs.Panel value="agenda"><AgendaTrabajadores /></Tabs.Panel>
         <Tabs.Panel value="horarios"><Horarios /></Tabs.Panel>
         <Tabs.Panel value="calendario"><Calendario /></Tabs.Panel>
         <Tabs.Panel value="hh"><HoraHombre /></Tabs.Panel>
+        <Tabs.Panel value="cap"><Capacidades /></Tabs.Panel>
+        {edita && <Tabs.Panel value="contratos"><Contratos /></Tabs.Panel>}
+        {edita && <Tabs.Panel value="pagos"><Remuneraciones /></Tabs.Panel>}
 
         <Tabs.Panel value="trab">
           <section className={classes.panel}>
