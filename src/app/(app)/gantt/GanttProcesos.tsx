@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, Drawer, NumberInput, Select, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { PageHead } from '@/components/PageHead';
-import { Perm, usePerm } from '@/lib/roles';
+import { Perm, usePerm, useRolDef } from '@/lib/roles';
 import { HOY, isoToDmy, otrStore } from '@/lib/data';
 import { trabStore } from '@/lib/spec';
 import {
@@ -12,6 +12,7 @@ import {
   hhExtra, hhPres, hhTrab, horaTxt, idxDia, MODO_CALIDAD, nombrePersona, procStore, Proceso, puedeAvanzar, registrarAvance, sucesores, sumaDias,
   TALLERES, tramos, W_AHORA, wFin,
 } from '@/lib/procesos';
+import { EditorPreds, Evidencias, Incidencias, Notas, Personal, Tecnica } from './FichaExtra';
 import classes from './procesos.module.css';
 
 const DIA_CORTO = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -417,10 +418,10 @@ function Detalle({ p, procs, onClose, onPick, can, tituloOtr }: { p: Proceso | n
   const [extra, setExtra] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState('');
-  const trabs = trabStore.use();
   useEffect(() => { setNuevo(p?.pct ?? 0); setExtra(false); setMotivo(''); setError(''); }, [p?.id, p?.pct]);
   const edit = can('plan.edit');
   const calidad = can('nc.edit');
+  const rol = useRolDef();
   if (!p) return <Drawer opened={false} onClose={onClose} position="right" size="lg"><span /></Drawer>;
   const est = estadoDe(p);
   const preds = p.preds.map((k) => procs.find((x) => x.id === k)!).filter(Boolean);
@@ -453,7 +454,7 @@ function Detalle({ p, procs, onClose, onPick, can, tituloOtr }: { p: Proceso | n
             <dt>Avance</dt><dd>{p.pct}% ({p.pctHE}% en horas extra)</dd>
             <dt>Inicio previsto</dt><dd>{fechaHora(p.w0)}</dd>
             <dt>Término previsto</dt><dd>{fechaHora(wFin(p))}</dd>
-            <dt>Término proyectado</dt><dd style={{ color: proyectado > wFin(p) + 0.01 ? 'var(--mm-crit)' : undefined }}>{p.pct >= 100 ? '—' : fechaHora(proyectado)}</dd>
+            <dt>Término proyectado</dt><dd style={{ color: p.pct < 100 && proyectado > wFin(p) + 0.01 ? 'var(--mm-crit)' : undefined }}>{p.pct >= 100 ? '—' : fechaHora(proyectado)}</dd>
             <dt>Duración</dt><dd>{p.dur} h hábiles</dd>
           </dl>
           {edit && p.pct < 100 && (
@@ -494,24 +495,21 @@ function Detalle({ p, procs, onClose, onPick, can, tituloOtr }: { p: Proceso | n
             <dt>HH trabajadas</dt><dd style={{ color: hhTrab(p) > hhPres(p) ? 'var(--mm-crit)' : undefined }}>{hhTrab(p)} h (de ellas {hhExtra(p)} h extra)</dd>
             <dt>Dotación</dt><dd>{p.req === 0 ? 'No requiere' : dot === '−' ? 'Falta personal' : dot === '+' ? 'Sobrecupo' : dot === '✓' ? 'Correcta' : 'No aplica en este estado'}</dd>
           </dl>
-          {p.personas.length ? p.personas.map((id) => {
-            const t = trabs.find((x) => x.id === id);
-            return <p key={id} style={{ margin: 0 }}>{t?.nombre} · <span style={{ color: t?.asistencia === 'Presente' ? 'var(--mm-ok)' : 'var(--mm-crit)' }}>{t?.asistencia}</span> · {t?.cargo}</p>;
-          }) : <p style={{ margin: 0, color: 'var(--mm-ink-3)' }}>Sin personal reservado.</p>}
+          <Personal p={p} procs={procs} edit={edit} />
         </div>
       </details>
 
       <details className={classes.sec}>
-        <summary>Material e incidencias</summary>
+        <summary>Material e incidencias{p.incidencia ? ' · 1 abierta' : ''}</summary>
         <div>
           <p style={{ margin: 0 }}><b>Material:</b> {p.material === 'rojo' ? 'Falta material sin compra emitida' : p.material === 'amarillo' ? 'Compra emitida o incompleta' : p.material === 'verde' ? 'Disponible y liberado' : 'Sin requerimiento propio'}</p>
-          <p style={{ margin: 0 }}><b>Incidencia:</b> {p.incidencia ? `${p.incidencia.texto}${p.incidencia.bloquea ? ' (bloquea el proceso)' : ''}` : 'Sin incidencias abiertas'}</p>
           {p.he && <p style={{ margin: 0 }}><b>Horas extra:</b> {SIMBOLO_HE[p.he]}</p>}
+          <Incidencias p={p} edit={edit} />
         </div>
       </details>
 
       <details className={classes.sec}>
-        <summary>Calidad</summary>
+        <summary>Calidad y evidencias</summary>
         <div>
           {p.calidad ? (
             <>
@@ -523,6 +521,7 @@ function Detalle({ p, procs, onClose, onPick, can, tituloOtr }: { p: Proceso | n
               {p.calidad.estado === 'Rechazado' && <p className={classes.err}>Rechazado: el proceso queda detenido.</p>}
             </>
           ) : <p style={{ margin: 0 }}>Sin control de calidad asociado.</p>}
+          <Evidencias p={p} />
         </div>
       </details>
 
@@ -534,15 +533,18 @@ function Detalle({ p, procs, onClose, onPick, can, tituloOtr }: { p: Proceso | n
           <b>Sucesores</b>
           {sucs.length ? sucs.map((x) => <button key={x.id} className={classes.rel} data-e={estadoDe(x)} onClick={() => onPick(x.id)}><span>{x.nombre}</span><span className={classes.estado}>{x.pct}% · {ESTADO_LABEL[estadoDe(x)]}</span></button>) : <p style={{ margin: 0, color: 'var(--mm-ink-3)' }}>Es el último proceso de la OTR.</p>}
           {preds.length >= 3 && <p className="cap" style={{ margin: 0 }}>Con 3 o más predecesores se avanza cuando terminan al menos 2; el 100 % exige todos.</p>}
+          <EditorPreds p={p} procs={procs} edit={edit} />
         </div>
       </details>
 
       <details className={classes.sec}>
-        <summary>Descripción y notas</summary>
-        <div>
-          <p style={{ margin: 0 }}>{p.descripcion}</p>
-          <TextInput label="Nota del proceso" size="sm" value={p.notas} disabled={!edit} onChange={(e) => procStore.update(p.id, { notas: e.currentTarget.value })} />
-        </div>
+        <summary>Configuración técnica</summary>
+        <div><Tecnica p={p} procs={procs} edit={edit} /></div>
+      </details>
+
+      <details className={classes.sec}>
+        <summary>Anotaciones{p.notas.length ? ` · ${p.notas.length}` : ''}</summary>
+        <div><Notas p={p} edit={edit} autor={rol.corto} /></div>
       </details>
     </Drawer>
   );

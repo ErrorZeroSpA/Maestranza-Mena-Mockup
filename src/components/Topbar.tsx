@@ -27,7 +27,7 @@ const TITLES: Record<string, [string, string]> = {
   '/cotizador': ['Comercial', 'Cotizador'],
   '/compras': ['Abastecimiento', 'Compras'],
   '/configuracion': ['Administración', 'Configuración'],
-  '/calculadora': ['Recursos', 'Calculadora de acero'],
+  '/calculadora': ['Recursos', 'Calculadoras'],
   '/kanban': ['Operación', 'Tablero'],
   '/gantt': ['Operación', 'Centro de procesos'],
   '/inventario': ['Recursos', 'Inventario'],

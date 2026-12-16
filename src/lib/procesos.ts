@@ -1,6 +1,6 @@
 import { createStore } from './store';
 import { OTRS, type Area } from './mock';
-import { HOY, logEvent } from './data';
+import { HOY, logEvent, uid } from './data';
 import { TRAB_SEED, trabStore } from './spec';
 
 /* Procesos con dependencias y calendario laboral (módulo Centro de Procesos, spec V0.12.50).
@@ -95,8 +95,9 @@ export interface Proceso {
   he?: '←' | '→' | '↗';
   personas: string[];
   descripcion: string;
-  notas: string;
+  notas: Nota[];
 }
+export interface Nota { id: string; texto: string; autor: string; fecha: string }
 
 type Plantilla = [nombre: string, taller: Taller, dur: number, req: number, preds: number[]][];
 const PLANTILLAS: Record<Area, Plantilla> = {
@@ -181,7 +182,7 @@ function generar(): Proceso[] {
         id: ids[i], otrId: o.id, otr: o.otr, idx: i, codigo: `${o.otr}-${String(i + 1).padStart(2, '0')}`, nombre, taller, area: o.area,
         w0: Math.round((ini[i] * escala + desplazo) * 2) / 2, dur: Math.max(1, Math.round(dur * escala * 2) / 2), req,
         preds: preds.map((k) => ids[k]), pct: pct[i], pctHE: 0, personas: [],
-        descripcion: `${nombre} de la OTR ${o.otr} · ${o.titulo}.`, notas: '',
+        descripcion: `${nombre} de la OTR ${o.otr} · ${o.titulo}.`, notas: [],
       });
     });
   }
@@ -296,6 +297,74 @@ export function cambiarEstadoManual(p: Proceso, tipo: 'pausa' | 'detenido' | nul
   procStore.update(p.id, { manual: tipo ? { tipo, motivo } : undefined });
   logEvent(tipo ? `Proceso ${p.codigo} · ${p.nombre}: ${tipo === 'pausa' ? 'en pausa' : 'detenido'} (${motivo})` : `Proceso ${p.codigo} · ${p.nombre}: reanudado`, 'otr', p.otrId);
 }
+/** Frentes (ramas) de una OTR: cadenas de procesos encadenados, comparadas contra «ahora».
+    `desfase` en horas hábiles: negativo = atraso, positivo = adelanto. */
+export function ramas(ps: Proceso[]) {
+  const cadenas: Proceso[][] = [];
+  [...ps].sort((a, b) => a.idx - b.idx).forEach((p) => {
+    const c = cadenas.find((x) => p.preds.includes(x[x.length - 1].id));
+    if (c) c.push(p); else cadenas.push([p]);
+  });
+  return cadenas.map((c) => {
+    const actual = c.find((p) => p.pct < 100);
+    const ultimo = c[c.length - 1];
+    let desfase = 0;
+    if (actual) {
+      const pos = actual.w0 + (actual.dur * actual.pct) / 100;
+      // lo que aún no parte y está programado a futuro espera sin desfase
+      desfase = actual.pct === 0 && actual.w0 >= W_AHORA ? 0 : Math.round((pos - W_AHORA) * 2) / 2;
+    }
+    const avance = Math.round(c.reduce((s, p) => s + p.pct * p.dur, 0) / c.reduce((s, p) => s + p.dur, 0));
+    return { id: c[0].id, desde: c[0].nombre, hasta: ultimo.nombre, actual, desfase, avance };
+  });
+}
+
+/* ---------- Ficha del proceso ---------- */
+const registro = (p: Proceso, texto: string) => logEvent(`Proceso ${p.codigo} · ${p.nombre}: ${texto}`, 'otr', p.otrId);
+const enCurso = (p: Proceso) => ['working', 'late', 'risk'].includes(estadoDe(p));
+const seCruzan = (a: Proceso, b: Proceso) => a.w0 < wFin(b) && b.w0 < wFin(a);
+
+/** Trabajadores del taller que no están reservados en otro proceso en curso a la misma hora. */
+export function disponibles(p: Proceso, todos: Proceso[]) {
+  const ocupados = new Set(todos.filter((x) => x.id !== p.id && enCurso(x) && seCruzan(x, p)).flatMap((x) => x.personas));
+  return TALLER_ROL[p.taller].filter((id) => !ocupados.has(id) && !p.personas.includes(id));
+}
+export function asignar(p: Proceso, id: string) {
+  procStore.update(p.id, { personas: [...p.personas, id] });
+  registro(p, `${nombreTrab(id)} asignado`);
+}
+export function liberar(p: Proceso, id: string) {
+  procStore.update(p.id, { personas: p.personas.filter((x) => x !== id) });
+  registro(p, `${nombreTrab(id)} liberado`);
+}
+export function registrarIncidencia(p: Proceso, texto: string, bloquea: boolean) {
+  procStore.update(p.id, { incidencia: { texto, bloquea } });
+  registro(p, `incidencia${bloquea ? ' que bloquea' : ''} (${texto})`);
+}
+export function resolverIncidencia(p: Proceso) {
+  procStore.update(p.id, { incidencia: undefined });
+  registro(p, 'incidencia resuelta');
+}
+export function agregarNota(p: Proceso, texto: string, autor: string) {
+  procStore.update(p.id, { notas: [...p.notas, { id: uid('n'), texto, autor, fecha: HOY }] });
+}
+export function quitarNota(p: Proceso, id: string) {
+  procStore.update(p.id, { notas: p.notas.filter((n) => n.id !== id) });
+}
+/** Procesos de la OTR que pueden ser predecesores sin formar un ciclo. */
+export function candidatosPred(p: Proceso, todos: Proceso[]) {
+  const posteriores = new Set([p.id]);
+  for (let creciendo = true; creciendo; ) {
+    creciendo = false;
+    todos.forEach((x) => { if (!posteriores.has(x.id) && x.preds.some((k) => posteriores.has(k))) { posteriores.add(x.id); creciendo = true; } });
+  }
+  return todos.filter((x) => x.otrId === p.otrId && !posteriores.has(x.id));
+}
+export function configurar(p: Proceso, cambios: Partial<Pick<Proceso, 'descripcion' | 'dur' | 'req' | 'material' | 'preds' | 'he'>>) {
+  procStore.update(p.id, cambios);
+  registro(p, 'configuración técnica actualizada');
+}
+
 export const porOtr = (ps: Proceso[]) => {
   const m = new Map<string, Proceso[]>();
   ps.forEach((p) => m.set(p.otrId, [...(m.get(p.otrId) ?? []), p]));

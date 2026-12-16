@@ -7,6 +7,7 @@ import { IconSearch, IconPackage, IconClockHour4, IconArrowsExchange, IconReport
 import Link from 'next/link';
 import { FlujoOtr } from '@/components/FlujoOtr';
 import { PageHead } from '@/components/PageHead';
+import { RamasOtr } from '@/components/RamasOtr';
 import { toastUndo } from '@/lib/undo';
 import { ETAPAS, Etapa } from '@/lib/mock';
 import { modals } from '@mantine/modals';
@@ -79,6 +80,11 @@ function Detalle({ o, onCubicar, onShare, flat }: { o: Otr; onCubicar: (o: Otr) 
       <section className={classes.sec}>
         <span className="cap">Flujo de la orden · 11 etapas</span>
         <FlujoOtr o={o} />
+      </section>
+
+      <section className={classes.sec}>
+        <span className="cap">Seguimiento por ramas</span>
+        <RamasOtr otrId={o.id} />
       </section>
 
       {o.comercial && <p className={classes.note}><b>Comercial</b>{o.comercial}</p>}

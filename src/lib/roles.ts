@@ -54,7 +54,7 @@ export const RUTA_CATALOG: { path: string; label: string; grupo: string }[] = [
   { path: '/inventario', label: 'Inventario', grupo: 'Abastecimiento' },
   { path: '/compras', label: 'Compras', grupo: 'Abastecimiento' },
   { path: '/ubicacion', label: 'Ubicación', grupo: 'Abastecimiento' },
-  { path: '/calculadora', label: 'Calculadora de acero', grupo: 'Abastecimiento' },
+  { path: '/calculadora', label: 'Calculadoras', grupo: 'Abastecimiento' },
   { path: '/finanzas', label: 'Finanzas', grupo: 'Personas y finanzas' },
   { path: '/rrhh', label: 'Recursos Humanos', grupo: 'Personas y finanzas' },
   { path: '/tareas', label: 'Tareas', grupo: 'Equipo' },

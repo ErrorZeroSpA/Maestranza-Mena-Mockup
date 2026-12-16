@@ -24,7 +24,7 @@ Diecinueve pantallas, todas con CRUD en pantalla (memoria, se reinicia al recarg
 
 | Operación | Calidad | Comercial | Abastecimiento | Personas y finanzas | Equipo | Administración |
 |---|---|---|---|---|---|---|
-| Inicio · Seguimiento · Tablero · **Centro de procesos (Gantt)** · Capacidad · **Emergencias** · Máquinas | Evidencia · No conformidades (+ certificados y dossier ISO en cada OTR) | Cotizador · Clientes | Inventario · Compras · **Ubicación** · Calculadora de acero | **Finanzas** · **Recursos Humanos** | Tareas · Reportes | Configuración |
+| Inicio · Seguimiento · Tablero · **Centro de procesos (Gantt)** · Capacidad · **Emergencias** · Máquinas | Evidencia · No conformidades (+ certificados y dossier ISO en cada OTR) | Cotizador · Clientes | Inventario · Compras · **Ubicación** · Calculadoras | **Finanzas** · **Recursos Humanos** | Tareas · Reportes | Configuración |
 
 En negrita, los módulos agregados a partir de la especificación funcional V0.12.50 (MM-ERF-002).
 
@@ -150,3 +150,9 @@ Los horarios, las excepciones de calendario y los sueldos están en `src/lib/hor
 - **Contratos** (solo quien administra RR. HH.): tipo, inicio, vencimiento, documento y alerta a 60 días. Datos ilustrativos.
 - **Remuneraciones** (solo quien administra RR. HH.): borrador mensual con sueldo, horas extra ejecutadas (recargo de 50 %), anticipos y descuentos. No calcula liquidaciones legales ni ejecuta pagos.
 - **Hora máquina** (Máquinas): recuperación del capital, mantención, energía y otros por equipo, con parámetros editables (`src/lib/horaMaquina.ts`). Valores de ejemplo.
+
+## Calculadoras, seguimiento por ramas y ficha de proceso
+
+- **Calculadoras**: además de la de acero, dos calculadoras científicas (sin `eval`) y área de figuras (rectángulo, círculo, triángulo, trapecio, polígono por vértices y área compuesta).
+- **Seguimiento por ramas**: en la ficha de cada OTR, atraso o adelanto de cada frente en horas hábiles contra «ahora».
+- **Ficha de proceso** (Centro de procesos): asignar y liberar personal sin cruces de horario, registrar y resolver incidencias, editar configuración técnica y predecesores (sin ciclos), anotaciones y evidencia de la OTR. Cambiar duración o predecesores no reprograma a los sucesores.

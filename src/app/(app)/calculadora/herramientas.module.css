@@ -1,0 +1,14 @@
+.par { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.card { display: grid; gap: 12px; align-content: start; padding: 20px; background: var(--mm-surface); border: 1px solid var(--mm-frame); border-radius: var(--mm-r-lg); }
+.card h3 { margin: 0; font-size: 15px; }
+.res { display: block; min-height: 30px; font-size: 24px; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+.res small { display: block; font-size: 13px; font-weight: 500; color: var(--mm-ink-3); }
+.res[data-error] { font-size: 13px; font-weight: 600; color: var(--mm-crit); }
+.teclas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.teclas button { font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; background: var(--mm-sunken); border: 1px solid var(--mm-line); border-radius: var(--mm-r-sm); color: var(--mm-ink); cursor: pointer; }
+.teclas button:hover { border-color: var(--mm-line-strong); }
+.teclas button:focus-visible { outline: 2px solid var(--mm-forge); outline-offset: 2px; }
+.teclas button[data-eq] { background: var(--mm-inverse); border-color: var(--mm-inverse); color: #fff; }
+.nota { margin: 0; font-size: 12px; color: var(--mm-ink-3); }
+.dims { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.areas { max-width: 640px; }

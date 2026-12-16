@@ -136,3 +136,5 @@
 .enlace { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
 .enlace[data-p] { stroke-dasharray: 7 5; }
 .nota { font-size: 12px; color: var(--mm-ink-3); padding: 0 16px 12px; margin: 0; }
+
+.linea { display: flex; justify-content: space-between; align-items: center; gap: 10px; }

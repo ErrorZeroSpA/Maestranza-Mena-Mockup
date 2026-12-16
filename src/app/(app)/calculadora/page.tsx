@@ -2,7 +2,7 @@
 
 import { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Button, NumberInput, Select, SegmentedControl, Slider, Text } from '@mantine/core';
+import { Button, NumberInput, Select, SegmentedControl, Slider, Tabs, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { IconCopy, IconPlus } from '@tabler/icons-react';
@@ -10,7 +10,10 @@ import { PageHead } from '@/components/PageHead';
 import { calcular, FORMAS, Forma, MATERIALES } from '@/lib/acero';
 import { CLP } from '@/lib/mock';
 import { cubStore, logEvent, otrStore, uid } from '@/lib/data';
+import { Areas } from './Areas';
+import { Cientifica } from './Cientifica';
 import classes from './calculadora.module.css';
+import herramientas from './herramientas.module.css';
 
 const fmt = (n: number, d = 2) => n.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -76,7 +79,16 @@ function Inner() {
 
   return (
     <>
-      <PageHead title="Calculadora de acero" sub="Peso y costo de material · para cubicar" />
+      <PageHead title="Calculadoras" sub="Peso y costo de acero, cálculo científico y áreas" />
+      <Tabs defaultValue="acero" keepMounted color="forja">
+      <Tabs.List mb="md">
+        <Tabs.Tab value="acero">Acero</Tabs.Tab>
+        <Tabs.Tab value="cientifica">Científica</Tabs.Tab>
+        <Tabs.Tab value="areas">Área de figuras</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="cientifica"><Cientifica /></Tabs.Panel>
+      <Tabs.Panel value="areas"><div className={herramientas.areas}><Areas /></div></Tabs.Panel>
+      <Tabs.Panel value="acero">
       <div className={classes.layout}>
         <section className={classes.form}>
           {compact
@@ -122,6 +134,8 @@ function Inner() {
           </div>
         </aside>
       </div>
+      </Tabs.Panel>
+      </Tabs>
     </>
   );
 }
