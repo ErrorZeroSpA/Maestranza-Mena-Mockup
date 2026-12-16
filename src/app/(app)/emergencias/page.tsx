@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Button, NumberInput, Select, TextInput } from '@mantine/core';
+import { Button, Checkbox, NumberInput, Select, TextInput } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
 import { IconBolt } from '@tabler/icons-react';
 import { PageHead } from '@/components/PageHead';
+import { toastUndo } from '@/lib/undo';
 import formClasses from '@/components/forms.module.css';
 import classes from '@/components/modulo.module.css';
 import { HOY, clienteStore, logEvent, otrStore, uid } from '@/lib/data';
@@ -27,6 +28,8 @@ export default function EmergenciasPage() {
   const hist = emergStore.use();
   const [f, setF] = useState<Form>({ titulo: '', cliente: null, taller: 'Mecanizado', limite: '2026-10-28', horas: 24, margen: 30 });
   const [sim, setSim] = useState<boolean>(false);
+  // autorización cambio por cambio: la clave incluye el destino, así un recálculo pide aprobar de nuevo
+  const [ok, setOk] = useState<Record<string, boolean>>({});
 
   const horas = Number(f.horas) || 0;
   const procs = procStore.use();
@@ -42,9 +45,18 @@ export default function EmergenciasPage() {
     return { ...sim, dias, costo, venta, llega, riesgo: sim.otrs.filter((o) => o.dias > 3) };
   }, [procs, f.taller, f.margen, f.limite, horas]);
 
+  const clave = (c: { p: { id: string }; nuevoW0: number }) => `${c.p.id}@${c.nuevoW0}`;
+  const aprobados = impacto.cambios.filter((c) => ok[clave(c)]).length;
+  const todos = aprobados === impacto.cambios.length;
+
   const listo = f.titulo.trim() && f.cliente && horas > 0;
   const decidir = (estado: 'Autorizada' | 'Rechazada') => {
-    if (estado === 'Autorizada') aplicar(impacto);
+    if (estado === 'Autorizada') {
+      const antes = procStore.get();
+      aplicar(impacto);
+      if (impacto.cambios.length) toastUndo('Plan publicado', `${impacto.cambios.length} proceso(s) reprogramados`, () => { procStore.restore(antes); logEvent(`Publicación de emergencia revertida: ${f.titulo}`, 'otr'); });
+    }
+    setOk({});
     emergStore.add({ id: uid('em'), fecha: HOY, titulo: f.titulo, cliente: clientes.find((c) => c.id === f.cliente)?.nombre ?? '', area: procs.find((p) => p.taller === f.taller)?.area ?? 'Mecanizado CNC', limite: f.limite, horas, estado, desplazadas: impacto.cambios.length, costo: Math.round(impacto.costo), autor: 'Gerencia' });
     logEvent(`Emergencia ${estado.toLowerCase()}: ${f.titulo}`, 'otr');
     notifications.show({ title: estado === 'Autorizada' ? 'Emergencia autorizada' : 'Emergencia rechazada', message: estado === 'Autorizada' ? `Plan publicado: ${impacto.cambios.length} proceso(s) reprogramados en el Centro de procesos.` : 'El plan vigente no se modificó.', color: estado === 'Autorizada' ? 'teal' : 'gray' });
@@ -101,11 +113,23 @@ export default function EmergenciasPage() {
                     </>
                   )}
                 </div>
+                {edita && impacto.cambios.length > 0 && (
+                  <fieldset className={mine.aprob}>
+                    <legend className="cap">Autorización cambio por cambio · {aprobados} de {impacto.cambios.length}</legend>
+                    <Button size="compact-xs" variant="default" onClick={() => setOk(todos ? {} : Object.fromEntries(impacto.cambios.map((c) => [clave(c), true])))}>{todos ? 'Desmarcar todos' : 'Aprobar todos'}</Button>
+                    <div>
+                      {impacto.cambios.map((c) => (
+                        <Checkbox key={clave(c)} size="xs" color="forja" checked={!!ok[clave(c)]} onChange={(e) => { const v = e.currentTarget.checked; setOk((x) => ({ ...x, [clave(c)]: v })); }}
+                          label={`OTR ${c.p.otr} · ${c.p.nombre}: ${dmy(fechaDe(c.w0).iso)} → ${dmy(fechaDe(c.nuevoW0).iso)} (${c.causa === 'taller' ? 'taller ocupado' : 'por dependencia'})`} />
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
                 <p className={classes.note}>Se respetan compras, recepción y controles de calidad. Un trabajo con avance no se interrumpe.</p>
                 {edita && (
                   <div className={formClasses.foot}>
                     <Button variant="default" onClick={() => decidir('Rechazada')}>Rechazar</Button>
-                    <Button color="forja" onClick={() => decidir('Autorizada')}>Autorizar y publicar</Button>
+                    <Button color="forja" disabled={!todos} onClick={() => decidir('Autorizada')}>Autorizar y publicar</Button>
                   </div>
                 )}
               </div>

@@ -13,6 +13,7 @@ import {
   pendientes, respDe, retroceder, revisarTodas,
 } from '@/lib/flujo';
 import { Perm, usePerm } from '@/lib/roles';
+import { SeguimientoComercial } from './SeguimientoComercial';
 import classes from './cotizador.module.css';
 
 const PERM_COT: Perm[] = ['cotiza.edit', 'cub.edit', 'compras.edit', 'cub.edit', 'cotiza.edit', 'cotiza.edit', 'cotiza.edit'];
@@ -111,6 +112,8 @@ export function PanelFlujo({ cot, sucia }: { cot: Cotizacion; sucia: boolean }) 
       )}
       {f.etapa >= fin && cot.otrId && <p className={classes.aviso} data-t="ok">Orden creada: <Link href={`/seguimiento?otr=${cot.otrId}`}>ver en Seguimiento →</Link></p>}
       {error && <p className={classes.aviso} data-t="crit" role="alert">{error}</p>}
+
+      {esCot && <SeguimientoComercial cotId={cot.id} numero={cot.numero} />}
 
       <details className={classes.hist}>
         <summary>Historial del expediente ({f.historial.length})</summary>

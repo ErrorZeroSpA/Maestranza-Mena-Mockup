@@ -8,6 +8,7 @@ import { AREA_COLOR, Area, CLP, estacion, RUTA } from '@/lib/mock';
 import { costosOtr, REPORTES } from '@/lib/reportes';
 import { cambioStore, cubStore, hhStore, logStore, maqStore, matStore, ncStore, otrStore, relFecha, tareaStore, HOY, dmyToIso } from '@/lib/data';
 import { openOtrForm } from '@/lib/ui';
+import { Avisos } from './Avisos';
 import classes from './inicio.module.css';
 
 const sinStockN = (m: { stock: number }[]) => m.filter((x) => x.stock === 0).length;
@@ -71,6 +72,8 @@ export default function InicioPage() {
           <Button component={Link} href="/calidad" variant="default" leftSection={<IconShieldCheck size={16} />}>Reportar NC</Button>
         </div>
       </header>
+
+      <Avisos />
 
       <section className={classes.kpiBand} aria-label="Indicadores clave">
         {kpis.map(([l, v, s]) => (

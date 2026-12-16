@@ -15,7 +15,8 @@ import { cubStore } from '@/lib/data';
 import { useReady } from '@/lib/ready';
 import { EmptyState } from '@/components/EmptyState';
 import { RowsSkeleton } from '@/components/Skeletons';
-import { cfg, useConfig, logEvent, matStore, otrStore, uid } from '@/lib/data';
+import { cfg, conMotivo, useConfig, logEvent, matStore, otrStore, uid } from '@/lib/data';
+import { Kardex } from './Kardex';
 import classes from './inventario.module.css';
 
 const FILTROS = {
@@ -60,16 +61,16 @@ export default function InventarioPage() {
     if (!d.tipo.trim() || !d.descripcion.trim()) return setErr('Tipo y descripción son obligatorios.');
     const data = { tipo: d.tipo.trim().toUpperCase(), descripcion: d.descripcion.trim().toUpperCase(), precio: Number(d.precio) || 0, stock: Math.max(0, Number(d.stock) || 0), unidad: d.unidad || 'UNID' };
     if (form?.id) {
-      matStore.update(form.id, data);
+      conMotivo('Ajuste por edición', () => matStore.update(form.id!, data));
       notifications.show({ title: 'Material actualizado', message: data.descripcion, color: 'teal' });
     } else {
       const dup = MATERIALES.find((m) => m.descripcion === data.descripcion && m.tipo === data.tipo);
       if (dup) {
-        matStore.update(dup.id, { stock: dup.stock + data.stock, precio: data.precio || dup.precio });
+        conMotivo('Compra ingresada', () => matStore.update(dup.id, { stock: dup.stock + data.stock, precio: data.precio || dup.precio }));
         logEvent(`Compra ingresada: +${data.stock} ${dup.descripcion}`, 'stock');
         notifications.show({ title: 'Compra ingresada', message: `+${data.stock} a ${dup.descripcion}`, color: 'teal' });
       } else {
-        matStore.add({ id: uid('m'), ...data });
+        conMotivo('Compra ingresada', () => matStore.add({ id: uid('m'), ...data }));
         logEvent(`Material nuevo: ${data.descripcion} (${data.stock})`, 'stock');
         notifications.show({ title: 'Material creado', message: data.descripcion, color: 'teal' });
       }
@@ -89,9 +90,9 @@ export default function InventarioPage() {
     if (!desp || !dOtr) return;
     const q = Math.min(desp.stock, Math.max(1, Number(dQty) || 1));
     const snap = matStore.get();
-    matStore.update(desp.id, { stock: desp.stock - q });
+    conMotivo(`Despacho a OTR ${dOtr}`, () => matStore.update(desp.id, { stock: desp.stock - q }));
     logEvent(`Despacho de ${q} × ${desp.descripcion} a OTR ${dOtr}`, 'stock', OTRS.find((o) => String(o.otr) === dOtr)?.id);
-    toastUndo('Despacho registrado', `${q} × ${desp.descripcion} → OTR ${dOtr}`, () => matStore.restore(snap));
+    toastUndo('Despacho registrado', `${q} × ${desp.descripcion} → OTR ${dOtr}`, () => conMotivo('Reversa de despacho', () => matStore.restore(snap)));
     setDesp(null);
   };
 
@@ -113,6 +114,7 @@ export default function InventarioPage() {
         <TextInput className={classes.search} size="sm" placeholder="Buscar material…" aria-label="Buscar material" leftSection={<IconSearch size={15} />} value={q} onChange={(e) => setQ(e.currentTarget.value)} />
         <Button size="sm" variant="default" onClick={() => setCerrados(Object.fromEntries(Object.keys(grupos).map((k) => [k, true])))}>Contraer todo</Button>
         <Button size="sm" variant="default" onClick={() => setCerrados({})}>Expandir todo</Button>
+        <Kardex />
       </div>
 
       {!ready ? <RowsSkeleton rows={8} cols={5} /> : (
@@ -138,8 +140,8 @@ export default function InventarioPage() {
                 <div><span className={classes.state} data-s={m.stock === 0 || comprometido(m.id, CUB, OTRS) > m.stock ? 'out' : m.stock < cfg().stockMin ? 'low' : 'ok'}><i />{m.stock === 0 ? 'Sin stock' : comprometido(m.id, CUB, OTRS) > m.stock ? 'Faltante' : m.stock < cfg().stockMin ? 'Stock bajo' : 'Disponible'}</span></div>
                 {edita ? <div className={classes.actions}>
                   <ActionIcon.Group>
-                    <ActionIcon variant="default" size={30} aria-label="Restar 1" disabled={m.stock === 0} onClick={() => matStore.update(m.id, { stock: m.stock - 1 })}><IconMinus size={14} /></ActionIcon>
-                    <ActionIcon variant="default" size={30} aria-label="Sumar 1" onClick={() => matStore.update(m.id, { stock: m.stock + 1 })}><IconPlus size={14} /></ActionIcon>
+                    <ActionIcon variant="default" size={30} aria-label="Restar 1" disabled={m.stock === 0} onClick={() => conMotivo('Ajuste manual', () => matStore.update(m.id, { stock: m.stock - 1 }))}><IconMinus size={14} /></ActionIcon>
+                    <ActionIcon variant="default" size={30} aria-label="Sumar 1" onClick={() => conMotivo('Ajuste manual', () => matStore.update(m.id, { stock: m.stock + 1 }))}><IconPlus size={14} /></ActionIcon>
                   </ActionIcon.Group>
                   <Button size="compact-sm" color="forja" leftSection={<IconSend size={14} />} disabled={m.stock === 0} onClick={() => { setDesp(m); setDOtr(null); setDQty(1); }}>Despachar a OTR</Button>
                   <Tooltip label="Editar"><ActionIcon variant="subtle" color="gray" aria-label="Editar" onClick={() => openEdit(m)}><IconPencil size={15} /></ActionIcon></Tooltip>

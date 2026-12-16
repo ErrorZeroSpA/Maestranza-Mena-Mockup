@@ -13,6 +13,7 @@ import { HOY, logEvent, maqStore, otrStore, paradaStore, uid } from '@/lib/data'
 import classes from './maquinas.module.css';
 import { AgendaEquipos } from './Agenda';
 import { HoraMaquina } from './HoraMaquina';
+import { Mantencion } from './Mantencion';
 
 const ESTADOS: Record<EstadoMaq, string> = { Operando: 'ok', Detenida: 'crit', Mantención: 'warn' };
 const hm = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}` : `${min} min`);
@@ -79,8 +80,8 @@ export default function MaquinasPage() {
         sub="Estado de planta · paradas, agenda y costo por hora"
         right={edita ? <Button color="forja" leftSection={<IconPlus size={16} />} onClick={() => setMan({ maqId: null, minutos: 30, causa: CAUSAS_PARADA[0], nota: '' })}>Registrar parada</Button> : undefined}
       />
-      <SegmentedControl mb="md" value={vista} onChange={setVista} data={[{ value: 'planta', label: 'Estado de planta' }, { value: 'agenda', label: 'Agenda de equipos' }, { value: 'hm', label: 'Hora máquina' }]} aria-label="Vista de máquinas" />
-      {vista === 'hm' ? <HoraMaquina /> : vista === 'agenda' ? <AgendaEquipos /> : <>
+      <SegmentedControl mb="md" value={vista} onChange={setVista} data={[{ value: 'planta', label: 'Estado de planta' }, { value: 'agenda', label: 'Agenda de equipos' }, { value: 'hm', label: 'Hora máquina' }, { value: 'mant', label: 'Mantenimiento y km' }]} aria-label="Vista de máquinas" />
+      {vista === 'mant' ? <Mantencion /> : vista === 'hm' ? <HoraMaquina /> : vista === 'agenda' ? <AgendaEquipos /> : <>
       <div className={classes.kpis}>
         <div><span className="cap">Disponibilidad ahora</span><b className="num">{disp}%</b><small>{operando} de {maqs.length} operando</small></div>
         <div><span className="cap">Utilización promedio</span><b className="num">{uso}%</b><small>horas productivas / disponibles</small></div>

@@ -156,3 +156,14 @@ Los horarios, las excepciones de calendario y los sueldos están en `src/lib/hor
 - **Calculadoras**: además de la de acero, dos calculadoras científicas (sin `eval`) y área de figuras (rectángulo, círculo, triángulo, trapecio, polígono por vértices y área compuesta).
 - **Seguimiento por ramas**: en la ficha de cada OTR, atraso o adelanto de cada frente en horas hábiles contra «ahora».
 - **Ficha de proceso** (Centro de procesos): asignar y liberar personal sin cruces de horario, registrar y resolver incidencias, editar configuración técnica y predecesores (sin ciclos), anotaciones y evidencia de la OTR. Cambiar duración o predecesores no reprograma a los sucesores.
+
+## Configuración de procesos, controles y piezas complementarias
+
+- **Configuración de procesos** (`/procesos`): catálogo de operaciones, línea de procesos con precedencias (sin ciclos, un solo proceso final), cubicación por operación, formación de precio por urgencia y nivel económico, y simulación de fecha y costo en tres prioridades con impacto económico del atraso. No publica en el Gantt. Los estudios se numeran como COTSI.
+- **Emergencias**: cada proceso reprogramado se autoriza por separado antes de publicar, y la publicación se puede deshacer.
+- **Inventario**: libro de movimientos con saldo por material.
+- **Máquinas**: mantenimiento programado, costo por kilómetro y fondo de mantención.
+- **Calidad**: planificación y registro de controles por proceso.
+- **Cotizador e Inicio**: seguimiento comercial y avisos generales.
+
+Tarifas, capacidades por taller, saldos y vehículos son datos de ejemplo.

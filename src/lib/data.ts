@@ -5,6 +5,28 @@ import { RUTA, type Evento } from './mock';
 
 export const otrStore = createStore(OTRS);
 export const matStore = createStore(MATERIALES);
+
+/* Libro de movimientos: cada cambio de stock queda registrado y el saldo es la suma de sus movimientos. */
+export interface Movimiento { id: string; fecha: string; matId: string; descripcion: string; delta: number; saldo: number; motivo: string }
+export const kardexStore = createStore<Movimiento>(MATERIALES.filter((m) => m.stock > 0).map((m) => ({ id: `k0-${m.id}`, fecha: '2026-10-01', matId: m.id, descripcion: m.descripcion, delta: m.stock, saldo: m.stock, motivo: 'Saldo inicial' })));
+let motivoStock = '';
+/** Ejecuta un cambio de stock dejando anotado su motivo. */
+export function conMotivo(motivo: string, fn: () => void) {
+  motivoStock = motivo;
+  try { fn(); } finally { motivoStock = ''; }
+}
+let previo = matStore.get();
+matStore.subscribe(() => {
+  const actual = matStore.get();
+  const antes = new Map(previo.map((m) => [m.id, m]));
+  const hoy = new Set(actual.map((m) => m.id));
+  const movs = [
+    ...actual.map((m) => ({ m, delta: m.stock - (antes.get(m.id)?.stock ?? 0), saldo: m.stock, base: '' })),
+    ...previo.filter((m) => !hoy.has(m.id)).map((m) => ({ m, delta: -m.stock, saldo: 0, base: 'Material eliminado' })),
+  ].filter((x) => x.delta !== 0);
+  previo = actual;
+  movs.forEach(({ m, delta, saldo, base }) => kardexStore.add({ id: uid('k'), fecha: HOY, matId: m.id, descripcion: m.descripcion, delta, saldo, motivo: motivoStock || base || (delta > 0 ? 'Entrada' : 'Salida') }));
+});
 export const tareaStore = createStore(TAREAS);
 export const evStore = createStore(DEMO);
 export const clienteStore = createStore(CLIENTES);

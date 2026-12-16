@@ -17,6 +17,8 @@ export function createStore<T extends { id: string | number }>(seed: T[]) {
     update: (id: T['id'], patch: Partial<T>) => set(state.map((x) => (x.id === id ? { ...x, ...patch } : x))),
     remove: (id: T['id']) => set(state.filter((x) => x.id !== id)),
     reset: () => set(seed),
+    /** Aviso de cambios fuera de React. */
+    subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
     /** Vuelve a un estado anterior (usado por «Deshacer»). */
     restore: (snapshot: T[]) => set(snapshot),
   };

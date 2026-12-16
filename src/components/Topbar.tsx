@@ -19,6 +19,7 @@ const TITLES: Record<string, [string, string]> = {
   '/clientes': ['Recursos', 'Clientes'],
   '/reportes': ['Análisis', 'Reportes'],
   '/maquinas': ['Operación', 'Máquinas'],
+  '/procesos': ['Operación', 'Configuración de procesos'],
   '/emergencias': ['Operación', 'Gestión de emergencias'],
   '/ubicacion': ['Abastecimiento', 'Ubicación'],
   '/finanzas': ['Personas y finanzas', 'Finanzas'],

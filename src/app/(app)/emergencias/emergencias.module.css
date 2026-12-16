@@ -10,3 +10,6 @@
 .kAntes { background: var(--mm-ink-4); }
 .kDesp { background: var(--mm-forge); }
 .kUrg { background: var(--mm-crit-bg); border-left: 2px solid var(--mm-crit); }
+
+.aprob { border: 1px solid var(--mm-line); border-radius: var(--mm-r-sm); padding: 8px 12px 10px; margin: 0; display: grid; gap: 8px; justify-items: start; }
+.aprob > div { display: grid; gap: 6px; max-height: 190px; overflow: auto; width: 100%; }

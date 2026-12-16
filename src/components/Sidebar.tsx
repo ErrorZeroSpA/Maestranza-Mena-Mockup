@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Drawer } from '@mantine/core';
-import { IconLayoutKanban, IconTimeline, IconListDetails, IconBoxSeam, IconChecklist, IconLogout, IconCamera, IconHome2, IconShieldCheck, IconBuilding, IconChartBar, IconCalculator, IconDots, IconTool, IconGauge, IconFileInvoice, IconShoppingCart, IconSettings, IconBolt, IconMap2, IconCash, IconUsers, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand } from '@tabler/icons-react';
+import { IconLayoutKanban, IconTimeline, IconListDetails, IconBoxSeam, IconChecklist, IconLogout, IconCamera, IconHome2, IconShieldCheck, IconBuilding, IconChartBar, IconCalculator, IconDots, IconTool, IconGauge, IconFileInvoice, IconShoppingCart, IconSettings, IconBolt, IconMap2, IconCash, IconUsers, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconSitemap } from '@tabler/icons-react';
 import { Logo } from './Logo';
 import { ncStore, otrStore, tareaStore } from '@/lib/data';
 import { puedeVerRuta, useRol } from '@/lib/roles';
@@ -23,6 +23,7 @@ const groups = (nOtr: number, nTareas: number, nNc: number): Group[] => [
       { href: '/kanban', label: 'Tablero', hint: 'Área × etapa', icon: IconLayoutKanban, hideMobile: true },
       { href: '/gantt', label: 'Centro de procesos', hint: 'Gantt, procesos y dependencias', icon: IconTimeline, hideMobile: true },
       { href: '/capacidad', label: 'Capacidad', hint: 'Carga vs horas disponibles', icon: IconGauge, hideMobile: true },
+      { href: '/procesos', label: 'Config. de procesos', hint: 'Catálogo, cubicación y simulación', icon: IconSitemap, hideMobile: true },
       { href: '/emergencias', label: 'Emergencias', hint: 'Insertar urgencias (P0)', icon: IconBolt, hideMobile: true },
       { href: '/maquinas', label: 'Máquinas', hint: 'Estado y paradas', icon: IconTool, hideMobile: true },
     ],

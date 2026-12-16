@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ActionIcon, Badge, Button, Menu, Modal, SegmentedControl, Select, Text, TextInput, Textarea } from '@mantine/core';
+import { ActionIcon, Badge, Button, Menu, Modal, SegmentedControl, Select, Tabs, Text, TextInput, Textarea } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { IconCheck, IconDotsVertical, IconPencil, IconPlus, IconShieldCheck, IconTrash } from '@tabler/icons-react';
@@ -13,6 +13,7 @@ import { NC } from '@/lib/mock';
 import { usePerm } from '@/lib/roles';
 import { toastUndo } from '@/lib/undo';
 import { HOY, isoToDmy, logEvent, ncStore, otrStore, uid } from '@/lib/data';
+import { Controles } from './Controles';
 import classes from './calidad.module.css';
 
 type Draft = { titulo: string; detalle: string; severidad: NC['severidad']; estado: NC['estado']; responsable: string; otrId: string | null; accion: string };
@@ -54,9 +55,13 @@ export default function CalidadPage() {
     <>
       <PageHead
         title="Calidad"
-        sub="Registro de no conformidades · ISO 9001"
+        sub="No conformidades y controles por proceso · ISO 9001"
         right={<Button color="forja" leftSection={<IconPlus size={16} />} onClick={openNew}>Reportar no conformidad</Button>}
       />
+      <Tabs defaultValue="nc" color="forja">
+      <Tabs.List mb="md"><Tabs.Tab value="nc">No conformidades</Tabs.Tab><Tabs.Tab value="controles">Controles por proceso</Tabs.Tab></Tabs.List>
+      <Tabs.Panel value="controles"><Controles /></Tabs.Panel>
+      <Tabs.Panel value="nc">
       <div className={classes.stats}>
         <div><span className="cap">Abiertas</span><b className="num">{abiertas.length}</b></div>
         <div data-hot><span className="cap">Críticas</span><b className="num">{abiertas.filter((n) => n.severidad === 'Crítica').length}</b></div>
@@ -101,6 +106,9 @@ export default function CalidadPage() {
         })}
         {rows.length === 0 && <li><EmptyState icon={<IconShieldCheck size={32} stroke={1.4} />} title="Sin no conformidades aquí" text="Un registro vacío es buena señal. Si algo se sale de especificación, repórtalo para dejar trazabilidad ISO 9001." /></li>}
       </ul>
+
+      </Tabs.Panel>
+      </Tabs>
 
       <Modal opened={!!form} onClose={() => setForm(null)} size={600} padding="lg" title={<b>{form?.id ? 'Editar no conformidad' : 'Reportar no conformidad'}</b>}>
         <form className={formClasses.form} noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>

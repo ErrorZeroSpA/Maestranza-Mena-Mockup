@@ -6,7 +6,7 @@ import { ActionIcon, Badge, Button, Drawer, NumberInput, Select, Stepper, Table,
 import { notifications } from '@mantine/notifications';
 import { IconArrowRight, IconCheck, IconPlus, IconTrash } from '@tabler/icons-react';
 import { CLP, Otr } from '@/lib/mock';
-import { cubStore, logEvent, matStore, otrStore, uid } from '@/lib/data';
+import { conMotivo, cubStore, logEvent, matStore, otrStore, uid } from '@/lib/data';
 import { comprometido } from '@/lib/stock';
 import { OtrPlate } from './primitives';
 import { usePerm } from '@/lib/roles';
@@ -43,7 +43,7 @@ export function CubicacionModal({ otr, onClose }: { otr: Otr | null; onClose: ()
       if (!m) return;
       const sale = Math.min(m.stock, l.cant);
       faltan += l.cant - sale;
-      matStore.update(m.id, { stock: m.stock - sale });
+      conMotivo(`Consumo OTR ${otr?.otr}`, () => matStore.update(m.id, { stock: m.stock - sale }));
     });
     otrStore.update(live.id, { cubConsumida: true });
     logEvent(`Consumo de materiales registrado en bodega${faltan ? ` (${faltan} un sin stock)` : ''}`, 'stock', live.id);
