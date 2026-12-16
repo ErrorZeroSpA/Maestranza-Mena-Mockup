@@ -6,12 +6,12 @@ export function Loader({ label = 'Cargando…', sub }: { label?: string; sub?: s
     <div className={classes.box} role="status" aria-live="polite">
       <div className={classes.mark} aria-hidden>
         <svg viewBox="0 0 48 48" fill="none">
-          <rect width="48" height="48" rx="8" fill="#F28C28" />
+          <rect width="48" height="48" rx="8" fill="#b4561d" />
           <g transform="translate(24 24)" className={classes.gear}>
-            <circle r="12" stroke="#0B2748" strokeWidth="4" strokeDasharray="4.6 3.4" />
+            <circle r="12" stroke="#2a2e34" strokeWidth="4" strokeDasharray="4.6 3.4" />
           </g>
-          <circle cx="24" cy="24" r="6.8" fill="#0B2748" />
-          <circle cx="24" cy="24" r="2.8" fill="#F28C28" />
+          <circle cx="24" cy="24" r="6.8" fill="#2a2e34" />
+          <circle cx="24" cy="24" r="2.8" fill="#b4561d" />
         </svg>
       </div>
       <b>{label}</b>

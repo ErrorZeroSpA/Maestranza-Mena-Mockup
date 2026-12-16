@@ -8,15 +8,15 @@ const esc = (t: string | number) => String(t).replace(/[&<>"]/g, (c) => ({ '&': 
 export async function imprimirHojaRuta(o: Otr, url: string, lineas: CubLinea[]) {
   const w = window.open('', '_blank');
   if (!w) return;
-  const qr = await QRCode.toDataURL(url, { margin: 1, width: 240, color: { dark: '#0b2748', light: '#ffffff' } });
+  const qr = await QRCode.toDataURL(url, { margin: 1, width: 240, color: { dark: '#2a2e34', light: '#ffffff' } });
   w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>Hoja de ruta OTR ${o.otr}</title>
-  <style>*{box-sizing:border-box}body{font:13px system-ui,sans-serif;margin:24px;color:#0f1b2d}
-  header{display:grid;grid-template-columns:1fr 150px;gap:18px;border:2px solid #0f1b2d;border-top:8px solid #f28c28;padding:14px 16px}
-  .otr{font:700 12px monospace;letter-spacing:.14em;color:#f28c28}h1{margin:2px 0 4px;font-size:26px;line-height:1.1}.m{color:#555}
-  dl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:12px 0 0;border-top:1px solid #0f1b2d}dl div{padding:6px 8px 6px 0}dt{font:9px monospace;text-transform:uppercase;color:#777;letter-spacing:.1em}dd{margin:2px 0 0;font-weight:700}
+  <style>*{box-sizing:border-box}body{font:13px system-ui,sans-serif;margin:24px;color:#1b1e22}
+  header{display:grid;grid-template-columns:1fr 150px;gap:18px;border:2px solid #1b1e22;border-top:8px solid #b4561d;padding:14px 16px}
+  .otr{font:700 12px monospace;letter-spacing:.14em;color:#b4561d}h1{margin:2px 0 4px;font-size:26px;line-height:1.1}.m{color:#555}
+  dl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:12px 0 0;border-top:1px solid #1b1e22}dl div{padding:6px 8px 6px 0}dt{font:9px monospace;text-transform:uppercase;color:#777;letter-spacing:.1em}dd{margin:2px 0 0;font-weight:700}
   .qr{text-align:center}.qr img{width:140px;height:140px}.qr small{display:block;font:9px monospace;color:#555;margin-top:2px}
-  table{width:100%;border-collapse:collapse;margin-top:16px}th{text-align:left;font:10px monospace;text-transform:uppercase;letter-spacing:.1em;background:#0b2748;color:#fff;padding:6px 8px}
-  td{border-bottom:1px solid #bbb;padding:10px 8px}td.n{width:34px;font:700 14px monospace}td.b{width:110px}td.f{width:90px}.box{display:inline-block;width:16px;height:16px;border:2px solid #0f1b2d}
+  table{width:100%;border-collapse:collapse;margin-top:16px}th{text-align:left;font:10px monospace;text-transform:uppercase;letter-spacing:.1em;background:#2a2e34;color:#fff;padding:6px 8px}
+  td{border-bottom:1px solid #bbb;padding:10px 8px}td.n{width:34px;font:700 14px monospace}td.b{width:110px}td.f{width:90px}.box{display:inline-block;width:16px;height:16px;border:2px solid #1b1e22}
   h2{font-size:14px;margin:20px 0 4px}footer{margin-top:18px;font-size:11px;color:#666;border-top:1px solid #ccc;padding-top:8px}
   @media print{body{margin:10mm}}</style>
   <header><div><div class="otr">OTR ${o.otr}</div><h1>${esc(o.titulo)}</h1><div class="m">${esc(o.cliente)} · ${esc(o.area)}</div>

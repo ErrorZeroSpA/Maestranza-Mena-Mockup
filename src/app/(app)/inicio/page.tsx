@@ -67,33 +67,16 @@ export default function InicioPage() {
           <p>{otrs.length} órdenes en planta, {criticas.length} con plazo crítico y {ncAbiertas.length} no conformidades abiertas.</p>
         </div>
         <div className={classes.quick}>
-          <Button color="forja" leftSection={<IconPlus size={16} />} onClick={() => openOtrForm()}>Nueva OTR</Button>
+          <Button hiddenFrom="md" color="forja" leftSection={<IconPlus size={16} />} onClick={() => openOtrForm()}>Nueva OTR</Button>
           <Button component={Link} href="/evidencia/nueva" variant="default" leftSection={<IconCamera size={16} />}>Capturar evidencia</Button>
           <Button component={Link} href="/calidad" variant="default" leftSection={<IconShieldCheck size={16} />}>Reportar NC</Button>
         </div>
       </header>
 
-      <Avisos />
-
       <section className={classes.kpiBand} aria-label="Indicadores clave">
         {kpis.map(([l, v, s]) => (
           <div key={l}><span className="cap">{l}</span><b className="num">{v}</b><small>{s}</small></div>
         ))}
-      </section>
-
-      <section className={classes.funnel} aria-label="OTR por estación de la ruta">
-        <div className={classes.fHead}><h2>Ruta de planta</h2><span className="cap">OTR por estación · clic para ver</span></div>
-        <ol>
-          {RUTA.map((r, i) => (
-            <li key={r}>
-              <Link href="/seguimiento">
-                <b className="num">{porEstacion[i].length}</b>
-                <div className={classes.col}><i style={{ height: `${(porEstacion[i].length / max) * 100}%` }} /></div>
-                <span>{r}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <div className={classes.grid}>
@@ -164,6 +147,23 @@ export default function InicioPage() {
           </ul>
         </section>
       </div>
+
+      <section className={classes.funnel} aria-label="OTR por estación de la ruta">
+        <div className={classes.fHead}><h2>Ruta de planta</h2><span className="cap">OTR por estación · clic para ver</span></div>
+        <ol>
+          {RUTA.map((r, i) => (
+            <li key={r}>
+              <Link href="/seguimiento">
+                <b className="num">{porEstacion[i].length}</b>
+                <div className={classes.col}><i style={{ height: `${(porEstacion[i].length / max) * 100}%` }} /></div>
+                <span>{r}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <Avisos />
     </>
   );
 }

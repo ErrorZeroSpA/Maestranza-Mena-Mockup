@@ -5,7 +5,7 @@
 .tabs button:focus-visible { outline: 2px solid var(--mm-forge); outline-offset: 2px; }
 .table { background: var(--mm-surface); border: 1px solid var(--mm-frame); border-radius: var(--mm-r-lg); overflow: clip; }
 .th, .row { display: grid; grid-template-columns: 34px minmax(220px, 1fr) 190px 90px 90px 90px; gap: 14px; align-items: center; padding: 0 16px; }
-.th { height: 36px; background: var(--mm-inverse); color: #fff; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.th { height: 36px; background: var(--mm-sunken); color: var(--mm-ink-3); border-bottom: 1px solid var(--mm-line-strong); font-size: 11.5px; }
 .row { min-height: 58px; border-bottom: 1px solid var(--mm-line); cursor: pointer; transition: background 100ms; }
 .row:last-child { border-bottom: 0; }
 .row:hover { background: var(--mm-hl); }
@@ -19,7 +19,7 @@
 .prov p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--mm-ink-2); }
 .prov footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--mm-line); font-size: 12.5px; color: var(--mm-ink-3); }
 .lines { width: 100%; border-collapse: collapse; font-size: 13px; }
-.lines th { text-align: left; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; color: var(--mm-ink-3); padding: 6px 4px; border-bottom: 1px solid var(--mm-line-strong); }
+.lines th { text-align: left; font-size: 11.5px; font-weight: 500; color: var(--mm-ink-3); padding: 6px 4px; border-bottom: 1px solid var(--mm-line-strong); }
 .lines td { padding: 6px 4px; border-bottom: 1px dashed var(--mm-line); }
 .recv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--mm-line); }
 .recv span { display: grid; gap: 1px; }
@@ -32,7 +32,7 @@
 .reqKpis b { font-size: 22px; font-weight: 800; }
 .reqKpis [data-hot] b { color: var(--mm-crit); }
 .reqTh, .reqRow { display: grid; grid-template-columns: 70px minmax(200px, 1fr) 60px 190px 120px 120px; gap: 14px; align-items: center; padding: 0 16px; text-align: left; width: 100%; }
-.reqTh { height: 36px; background: var(--mm-inverse); color: #fff; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.reqTh { height: 36px; background: var(--mm-sunken); color: var(--mm-ink-3); border-bottom: 1px solid var(--mm-line-strong); font-size: 11.5px; }
 .reqRow { min-height: 56px; border: 0; border-bottom: 1px solid var(--mm-line); background: none; font: inherit; color: inherit; cursor: pointer; }
 .reqRow:hover { background: var(--mm-hl); }
 @media (max-width: 62em) { .reqTh { display: none; } .reqRow { grid-template-columns: 1fr auto; } .reqRow > :nth-child(1), .reqRow > :nth-child(3), .reqRow > :nth-child(5) { display: none; } }

@@ -1,45 +1,45 @@
 :root {
   /* Paleta de marca: azul marino (SGO) + naranja forja (logo) + gris acero */
-  --mm-canvas: #ebe9e4;
-  --mm-surface: #fbfaf7;
+  --mm-canvas: #f1f2f3;
+  --mm-surface: #ffffff;
   --mm-card: #ffffff;
-  --mm-sunken: #f1efe9;
-  --mm-hl: #f6efe2;
-  --mm-line: rgba(15, 27, 45, 0.13);
-  --mm-line-strong: rgba(15, 27, 45, 0.28);
-  --mm-tint-1: rgba(15, 27, 45, 0.035);
-  --mm-tint-2: rgba(15, 27, 45, 0.09);
+  --mm-sunken: #f5f6f7;
+  --mm-hl: #f4f1ee;
+  --mm-line: rgba(22, 26, 31, 0.10);
+  --mm-line-strong: rgba(22, 26, 31, 0.22);
+  --mm-tint-1: rgba(22, 26, 31, 0.03);
+  --mm-tint-2: rgba(22, 26, 31, 0.07);
 
-  --mm-ink: #0f1b2d;
-  --mm-ink-2: #3a4960;
-  --mm-ink-3: #566275;
-  --mm-ink-4: #646f82;
-  --mm-inverse: #0b2748;   /* bloques oscuros fijos (cabeceras, placas) */
-  --mm-frame: #0f1b2d;     /* marcos y reglas fuertes */
-  --mm-on-accent: #0b1b30;
+  --mm-ink: #1b1e22;
+  --mm-ink-2: #40464e;
+  --mm-ink-3: #5c636c;
+  --mm-ink-4: #6b727b;
+  --mm-inverse: #2a2e34;   /* bloques oscuros fijos (cabeceras, placas) */
+  --mm-frame: rgba(22, 26, 31, 0.14);     /* marcos y reglas fuertes */
+  --mm-on-accent: #ffffff;
 
-  --mm-rail: #0b2748;
-  --mm-rail-2: #12365f;
+  --mm-rail: #23262b;
+  --mm-rail-2: #31353c;
   --mm-rail-line: rgba(255, 255, 255, 0.1);
-  --mm-rail-ink: #eaf0f8;
-  --mm-rail-ink-3: #8fa3be;
+  --mm-rail-ink: #e9ebee;
+  --mm-rail-ink-3: #a3a9b2;
 
-  --mm-navy: #0b2748;
-  --mm-forge: #f28c28;
+  --mm-navy: #2a2e34;
+  --mm-forge: #b4561d;
 
-  --mm-ok: #1f7a4d;
-  --mm-warn: #d4921a;
-  --mm-crit: #c23a29;
-  --mm-ok-bg: #e3f3ea;
-  --mm-crit-bg: #fbe8e4;
-  --mm-warn-bg: #fbf0d8;
-  --mm-warn-ink: #8a5d0a;
+  --mm-ok: #33694a;
+  --mm-warn: #a8761c;
+  --mm-crit: #a93a2c;
+  --mm-ok-bg: #e9f1ec;
+  --mm-crit-bg: #f7e9e6;
+  --mm-warn-bg: #f6eedc;
+  --mm-warn-ink: #765211;
 
-  --mm-area-estructura: #3a7bd5;
-  --mm-area-mecanica: #8a5cd6;
-  --mm-area-mecanizado: #e6892a;
-  --mm-area-olla: #1f9a8a;
-  --mm-area-ing: #c2417a;
+  --mm-area-estructura: #44688f;
+  --mm-area-mecanica: #75628c;
+  --mm-area-mecanizado: #a4672f;
+  --mm-area-olla: #3d7a73;
+  --mm-area-ing: #8f5268;
 
   --mm-ph1a: #d9d6cc; --mm-ph1b: #e3e0d6;
   --mm-ph2a: #cfd3d6; --mm-ph2b: #dadde0;
@@ -51,42 +51,42 @@
   --mm-rail-w: 232px;
 
   /* Esquinas: suaves, de más pequeño a más grande */
-  --mm-r-xs: 6px;
-  --mm-r-sm: 8px;
-  --mm-r-md: 12px;
-  --mm-r-lg: 16px;
-  --mm-r-pill: 999px;
+  --mm-r-xs: 2px;
+  --mm-r-sm: 4px;
+  --mm-r-md: 4px;
+  --mm-r-lg: 6px;
+  --mm-r-pill: 4px;
 }
 
 [data-mantine-color-scheme='dark'] {
-  --mm-canvas: #0a1220;
-  --mm-surface: #101c30;
-  --mm-card: #14233a;
-  --mm-sunken: #0d1727;
-  --mm-hl: #1b2840;
+  --mm-canvas: #141619;
+  --mm-surface: #1c1f23;
+  --mm-card: #22262b;
+  --mm-sunken: #181a1e;
+  --mm-hl: #262422;
   --mm-line: rgba(255, 255, 255, 0.1);
   --mm-line-strong: rgba(255, 255, 255, 0.2);
   --mm-tint-1: rgba(255, 255, 255, 0.04);
   --mm-tint-2: rgba(255, 255, 255, 0.1);
 
-  --mm-ink: #e8ecf3;
-  --mm-ink-2: #b8c2d3;
-  --mm-ink-3: #8593aa;
-  --mm-ink-4: #7686a0;
-  --mm-inverse: #1b3558;
+  --mm-ink: #e7e9ec;
+  --mm-ink-2: #bcc1c8;
+  --mm-ink-3: #959ca5;
+  --mm-ink-4: #868d97;
+  --mm-inverse: #343941;
   --mm-frame: rgba(255, 255, 255, 0.3);
 
-  --mm-rail: #070d18;
-  --mm-rail-2: #0f1a2c;
+  --mm-rail: #101215;
+  --mm-rail-2: #1f2227;
   --mm-rail-line: rgba(255, 255, 255, 0.08);
 
-  --mm-ok: #3fb37a;
-  --mm-warn: #e5ab3a;
-  --mm-crit: #ef6a57;
-  --mm-ok-bg: #12301f;
-  --mm-crit-bg: #3a1714;
-  --mm-warn-bg: #3a2d0f;
-  --mm-warn-ink: #f0c25a;
+  --mm-ok: #6cae85;
+  --mm-warn: #d2a44e;
+  --mm-crit: #dc7b6c;
+  --mm-ok-bg: #1c2a22;
+  --mm-crit-bg: #33201d;
+  --mm-warn-bg: #31281a;
+  --mm-warn-ink: #e0bd73;
 
   --mm-ph1a: #1a2a42; --mm-ph1b: #1f3250;
   --mm-ph2a: #18283f; --mm-ph2b: #1d3049;
@@ -94,29 +94,31 @@
 
   --mm-shadow-2: 0 0 0 1px var(--mm-line-strong), 0 12px 28px -12px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
+  --mm-forge: #d9813f;
+  --mm-area-estructura: #7398bf;
+  --mm-area-mecanica: #a392ba;
+  --mm-area-mecanizado: #c89159;
+  --mm-area-olla: #6aa8a0;
+  --mm-area-ing: #bd8197;
 }
+
 
 @media (min-width: 62.01em) { html[data-rail='collapsed'] { --mm-rail-w: 72px; } }
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body {
+  text-rendering: geometricPrecision;
   background: var(--mm-canvas);
   color: var(--mm-ink);
-  font-variation-settings: 'wdth' 100;
-  word-spacing: 0.06em;
 }
-h1, h2, h3, h4 { text-wrap: balance; letter-spacing: -0.01em; word-spacing: 0.12em; font-variation-settings: 'wdth' 94; }
+h1, h2, h3, h4 { text-wrap: balance; letter-spacing: -0.01em; }
 p { text-wrap: pretty; }
-/* los <button> reinician el espaciado entre palabras: heredarlo evita "Estasemana" */
-button, input, select, textarea { word-spacing: inherit; }
 .num { font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--font-mono); }
 
-/* Etiqueta de campo: la voz de los rótulos de plano */
-.cap { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mm-ink-3); font-weight: 500; }
+/* Etiqueta de campo */
+.cap { font-size: 12px; color: var(--mm-ink-3); font-weight: 500; }
 
 kbd { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border: 1px solid var(--mm-line-strong); background: var(--mm-sunken); color: var(--mm-ink); }
-/* Badges de Mantine: el uppercase junto a letter-spacing juntaba las palabras */
-.mantine-Badge-label { word-spacing: 0.22em; }
 /* los avisos viven sobre el selector de dispositivo y la barra inferior móvil */
 .mantine-Notifications-root[data-position^='bottom'] { bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
 /* solo lectores de pantalla */

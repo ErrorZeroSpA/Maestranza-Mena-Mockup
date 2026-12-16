@@ -43,7 +43,7 @@ export function AgendaTrabajadores() {
         id: t.id, titulo: t.nombre, grupo: t.area, items,
         aviso: ausente ? { texto: `${t.asistencia}${t.motivo ? ` · ${t.motivo}` : ''}${items.length ? ` · reprogramar ${items.length} reserva(s)` : ''}`, tono: items.length ? ('crit' as const) : ('warn' as const) } : undefined,
         sub: `${libre} h sin reservar · ${t.cargo}`,
-        extra: he.length ? <span style={{ marginLeft: 6, padding: '0 6px', borderRadius: 99, background: '#f2ca18', color: '#3a2d00', fontSize: 10, fontWeight: 700 }}>HE +{he.reduce((a, h) => a + h.horas, 0)} h</span> : undefined,
+        extra: he.length ? <span style={{ marginLeft: 6, padding: '0 6px', borderRadius: 3, background: 'var(--mm-warn-bg)', color: 'var(--mm-warn-ink)', fontSize: 10, fontWeight: 700 }}>HE +{he.reduce((a, h) => a + h.horas, 0)} h</span> : undefined,
       };
     });
   }, [trabs, procs, hes, dia, area, q, cap, router]);

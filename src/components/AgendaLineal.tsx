@@ -10,7 +10,7 @@ export interface FilaAgenda { id: string; titulo: string; sub?: string; aviso?: 
 
 const PX_HORA = 70;
 const LEYENDA: [TonoItem, string][] = [['working', 'Ocupado (en curso)'], ['plan', 'Reservado (planificado)'], ['done', 'Terminado'], ['blocked', 'Bloqueado'], ['conflict', 'Conflicto']];
-const COLOR: Record<TonoItem, string> = { working: 'var(--mm-area-estructura)', plan: 'var(--mm-ink-4)', done: 'var(--mm-ok)', blocked: '#a1281a', conflict: 'var(--mm-crit)' };
+const COLOR: Record<TonoItem, string> = { working: 'var(--mm-area-estructura)', plan: 'var(--mm-ink-4)', done: 'var(--mm-ok)', blocked: 'var(--mm-crit)', conflict: 'var(--mm-crit)' };
 
 /** Horas reservadas sin contar el solapamiento. */
 export function horasOcupadas(items: { h0: number; h1: number }[]) {

@@ -1,7 +1,7 @@
 .lead { margin: -6px 0 16px; max-width: 78ch; font-size: 13.5px; color: var(--mm-ink-3); line-height: 1.55; }
 .sheet { background: var(--mm-surface); border: 1px solid var(--mm-frame); overflow-x: auto; border-radius: var(--mm-r-lg); }
 .grid { min-width: 860px; display: grid; grid-template-columns: 230px repeat(var(--w), 1fr); }
-.corner, .head { padding: 10px 12px; background: var(--mm-inverse); color: #fff; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: flex-end; }
+.corner, .head { padding: 10px 12px; background: var(--mm-sunken); color: var(--mm-ink-3); border-bottom: 1px solid var(--mm-line-strong); font-size: 11.5px; display: flex; align-items: flex-end; }
 .head { justify-content: center; border-left: 1px solid rgba(255,255,255,0.1); }
 .head[data-now] { background: var(--mm-forge); color: var(--mm-on-accent); font-weight: 700; }
 .line { display: contents; }

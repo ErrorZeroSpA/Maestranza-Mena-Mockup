@@ -24,7 +24,7 @@ const esc = (t: string | number) => String(t).replace(/[&<>"]/g, (c) => ({ '&': 
 function imprimirOC(o: OC, p?: Proveedor) {
   const w = window.open('', '_blank');
   if (!w) return;
-  w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(o.numero)}</title><style>body{font:13px system-ui,sans-serif;margin:30px;color:#0f1b2d}header{border-bottom:4px solid #f28c28;padding-bottom:10px;margin-bottom:16px}h1{margin:0;font-size:22px}table{width:100%;border-collapse:collapse}th{text-align:left;background:#0b2748;color:#fff;font:10px monospace;text-transform:uppercase;padding:7px}td{padding:8px 7px;border-bottom:1px solid #ccc}.r{text-align:right}</style>
+  w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(o.numero)}</title><style>body{font:13px system-ui,sans-serif;margin:30px;color:#1b1e22}header{border-bottom:4px solid #b4561d;padding-bottom:10px;margin-bottom:16px}h1{margin:0;font-size:22px}table{width:100%;border-collapse:collapse}th{text-align:left;background:#2a2e34;color:#fff;font:10px monospace;text-transform:uppercase;padding:7px}td{padding:8px 7px;border-bottom:1px solid #ccc}.r{text-align:right}</style>
   <header><h1>Orden de compra ${esc(o.numero)}</h1><div>Maestranza Mena · ${esc(o.fecha.split('-').reverse().join('-'))}</div></header>
   <p><b>Proveedor:</b> ${esc(p?.nombre ?? '—')} · ${esc(p?.contacto ?? '')} · ${esc(p?.email ?? '')}</p>
   <table><thead><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">P. unit.</th><th class="r">Total</th></tr></thead><tbody>${o.lineas.map((l) => `<tr><td>${esc(l.descripcion)}</td><td class="r">${l.cant}</td><td class="r">${esc(CLP(l.precio))}</td><td class="r">${esc(CLP(l.cant * l.precio))}</td></tr>`).join('')}</tbody></table>

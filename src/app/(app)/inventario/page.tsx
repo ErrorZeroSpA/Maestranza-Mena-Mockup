@@ -143,7 +143,7 @@ export default function InventarioPage() {
                     <ActionIcon variant="default" size={30} aria-label="Restar 1" disabled={m.stock === 0} onClick={() => conMotivo('Ajuste manual', () => matStore.update(m.id, { stock: m.stock - 1 }))}><IconMinus size={14} /></ActionIcon>
                     <ActionIcon variant="default" size={30} aria-label="Sumar 1" onClick={() => conMotivo('Ajuste manual', () => matStore.update(m.id, { stock: m.stock + 1 }))}><IconPlus size={14} /></ActionIcon>
                   </ActionIcon.Group>
-                  <Button size="compact-sm" color="forja" leftSection={<IconSend size={14} />} disabled={m.stock === 0} onClick={() => { setDesp(m); setDOtr(null); setDQty(1); }}>Despachar a OTR</Button>
+                  <Button size="compact-sm" variant="default" leftSection={<IconSend size={14} />} disabled={m.stock === 0} onClick={() => { setDesp(m); setDOtr(null); setDQty(1); }}>Despachar a OTR</Button>
                   <Tooltip label="Editar"><ActionIcon variant="subtle" color="gray" aria-label="Editar" onClick={() => openEdit(m)}><IconPencil size={15} /></ActionIcon></Tooltip>
                   <Tooltip label="Eliminar"><ActionIcon variant="subtle" color="red" aria-label="Eliminar" onClick={() => remove(m)}><IconTrash size={15} /></ActionIcon></Tooltip>
                 </div> : <div className={classes.actions}><span className="cap">Solo lectura</span></div>}

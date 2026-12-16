@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Sistema de Gestión de Operaciones',
     start_url: '/inicio',
     display: 'standalone',
-    background_color: '#14161b',
-    theme_color: '#14161b',
+    background_color: '#23262b',
+    theme_color: '#23262b',
     icons: [{ src: '/logo.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

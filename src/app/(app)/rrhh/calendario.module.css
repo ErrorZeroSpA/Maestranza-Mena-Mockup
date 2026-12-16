@@ -5,7 +5,7 @@
 .leyenda [data-k='no'] { background: var(--mm-tint-2); color: var(--mm-ink-3); border-color: transparent; }
 .leyenda [data-k='hoy'] { box-shadow: inset 0 0 0 2px var(--mm-forge); }
 .grilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.cab { text-align: center; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--mm-ink-3); padding: 4px 0; }
+.cab { text-align: center; font-size: 11px; font-weight: 700; color: var(--mm-ink-3); padding: 4px 0; }
 .dia { min-height: 76px; padding: 6px 8px; border: 1px solid var(--mm-line); border-radius: var(--mm-r-sm); background: var(--mm-surface); display: grid; align-content: start; gap: 2px; font-size: 12px; overflow: hidden; }
 .dia b { font-size: 14px; }
 .dia span { font-family: var(--font-mono); font-size: 11px; color: var(--mm-ink-3); }

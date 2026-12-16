@@ -12,9 +12,9 @@
 
 .matrix { display: grid; grid-template-columns: 150px repeat(4, minmax(220px, 1fr)); border: 1px solid var(--mm-frame); background: var(--mm-surface); overflow-x: auto; border-radius: var(--mm-r-lg); }
 .lane { display: contents; }
-.corner, .colHead { background: var(--mm-inverse); color: #fff; }
-.colHead { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; border-left: 1px solid rgba(255,255,255,0.12); }
-.colHead b { background: var(--mm-forge); color: var(--mm-on-accent); padding: 0 6px; font-size: 11px; letter-spacing: 0; }
+.corner, .colHead { background: var(--mm-sunken); color: var(--mm-ink-2); border-bottom: 1px solid var(--mm-line-strong); }
+.colHead { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; border-left: 1px solid var(--mm-line); }
+.colHead b { background: var(--mm-tint-2); color: var(--mm-ink); padding: 0 6px; font-size: 11px; letter-spacing: 0; }
 
 .laneHead { position: relative; padding: 14px 12px 14px 16px; border-top: 1px solid var(--mm-line-strong); background: var(--mm-sunken); display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 13px; line-height: 1.2; }
 .laneHead span { display: inline-flex; align-items: flex-start; gap: 8px; }
@@ -26,7 +26,7 @@
 
 .card { background: var(--mm-card); border: 1px solid var(--mm-line-strong); border-top: 2px solid var(--c); padding: 9px 10px 8px; display: grid; gap: 8px; transition: transform 140ms var(--mm-ease), border-color 140ms; cursor: pointer; }
 .card:hover { transform: translateY(-2px); border-color: var(--mm-frame); }
-.card h4 { margin: 0; font-size: 12.5px; font-weight: 650; line-height: 1.3; letter-spacing: 0; font-variation-settings: 'wdth' 100; }
+.card h4 { margin: 0; font-size: 12.5px; font-weight: 650; line-height: 1.3; letter-spacing: 0; }
 .top, .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .foot { font-size: 11px; color: var(--mm-ink-3); }
 .foot b { font-family: var(--font-mono); font-weight: 500; color: var(--mm-ink-2); }

@@ -1,9 +1,9 @@
 .page { min-height: 100dvh; background: var(--mm-canvas); }
 .top { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--mm-rail); color: #fff; }
 .top span { display: flex; flex-direction: column; line-height: 1.1; }
-.top b { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
-.top small { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mm-rail-ink-3); margin-top: 3px; }
-.top em { margin-left: auto; font-style: normal; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mm-rail-ink-3); border: 1px solid var(--mm-rail-line); padding: 3px 7px; }
+.top b { font-size: 15px; font-weight: 800; }
+.top small { font-size: 11.5px; color: var(--mm-rail-ink-3); margin-top: 3px; }
+.top em { margin-left: auto; font-style: normal; font-size: 11.5px; color: var(--mm-rail-ink-3); border: 1px solid var(--mm-rail-line); padding: 3px 7px; }
 
 .main { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 14px; }
 .hero, .card { background: var(--mm-surface); border: 1px solid var(--mm-frame); padding: 22px 20px; border-radius: var(--mm-r-lg); overflow: clip; }
@@ -22,7 +22,7 @@
 .bar i { display: block; height: 100%; background: var(--mm-inverse); }
 .dates { margin: 6px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--mm-line-strong); }
 .dates div { padding: 10px 0 0; }
-.dates dt { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mm-ink-3); }
+.dates dt { font-size: 11.5px; color: var(--mm-ink-3); }
 .dates dd { margin: 3px 0 0; font-weight: 700; font-size: 15px; }
 
 .card h2 { margin: 0 0 16px; font-size: 18px; display: flex; align-items: center; gap: 8px; }

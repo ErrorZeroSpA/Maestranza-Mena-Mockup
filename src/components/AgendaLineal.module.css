@@ -1,7 +1,7 @@
 .wrap { background: var(--mm-surface); border: 1px solid var(--mm-frame); border-radius: var(--mm-r-lg); overflow-x: auto; }
 .head, .fila { display: grid; grid-template-columns: 210px 1fr; min-width: calc(210px + var(--w)); }
 .head { border-bottom: 1px solid var(--mm-frame); position: sticky; top: 0; background: var(--mm-surface); z-index: 3; }
-.corner { padding: 10px 14px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--mm-ink-3); position: sticky; left: 0; background: var(--mm-surface); z-index: 4; border-right: 1px solid var(--mm-frame); }
+.corner { padding: 10px 14px; font-size: 11px; font-weight: 700; color: var(--mm-ink-3); position: sticky; left: 0; background: var(--mm-surface); z-index: 4; border-right: 1px solid var(--mm-frame); }
 .ejeH { position: relative; height: 34px; }
 .ejeH span:first-child { transform: none; padding-left: 4px; }
 .ejeH span { position: absolute; top: 9px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 10.5px; color: var(--mm-ink-3); }
@@ -20,11 +20,11 @@
 .item[data-t='working'] { --c: var(--mm-area-estructura); }
 .item[data-t='plan'] { --c: var(--mm-ink-4); }
 .item[data-t='done'] { --c: var(--mm-ok); }
-.item[data-t='blocked'] { --c: #a1281a; background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--c) 26%, transparent) 6px 9px); cursor: default; }
+.item[data-t='blocked'] { --c: var(--mm-crit); background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--c) 26%, transparent) 6px 9px); cursor: default; }
 .item[data-t='conflict'] { --c: var(--mm-crit); }
 .item small { font-family: var(--font-mono); font-weight: 500; margin-left: 6px; color: var(--mm-ink-2); }
 .leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--mm-ink-3); margin: 0 0 10px; }
 .leyenda span { display: inline-flex; gap: 5px; align-items: center; }
 .leyenda i { width: 12px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--c) 30%, var(--mm-surface)); box-shadow: inset 0 0 0 1.5px var(--c); }
 .vacio { padding: 30px; text-align: center; color: var(--mm-ink-3); }
-.he { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 99px; background: #f2ca18; color: #3a2d00; font-size: 10px; font-weight: 700; }
+.he { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; background: var(--mm-warn-bg); color: var(--mm-warn-ink); font-size: 10px; font-weight: 700; }

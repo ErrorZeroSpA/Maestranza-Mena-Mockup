@@ -24,10 +24,10 @@ export function imprimirCotizacion(c: Cotizacion, cli?: Cliente) {
   const neto = items.reduce((a, [, q, u]) => a + q * u, 0);
   const iva = Math.round(neto * (cfg().iva / 100));
   w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(c.numero)}</title>
-  <style>body{font:13px system-ui,sans-serif;margin:30px;color:#0f1b2d}header{display:flex;justify-content:space-between;border-bottom:4px solid #f28c28;padding-bottom:12px;margin-bottom:18px}
-  h1{margin:0;font-size:24px}.n{font:700 12px monospace;letter-spacing:.14em;color:#f28c28}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}dt{font:9px monospace;text-transform:uppercase;color:#777;letter-spacing:.1em}dd{margin:2px 0 0;font-weight:700}
-  table{width:100%;border-collapse:collapse}th{text-align:left;background:#0b2748;color:#fff;font:10px monospace;text-transform:uppercase;letter-spacing:.1em;padding:7px}td{padding:8px 7px;border-bottom:1px solid #ccc}td.r,th.r{text-align:right}
-  .tot{margin:14px 0 0 auto;width:300px}.tot div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ddd}.tot .g{font-size:17px;font-weight:800;border-bottom:0;border-top:2px solid #0f1b2d;padding-top:8px}
+  <style>body{font:13px system-ui,sans-serif;margin:30px;color:#1b1e22}header{display:flex;justify-content:space-between;border-bottom:4px solid #b4561d;padding-bottom:12px;margin-bottom:18px}
+  h1{margin:0;font-size:24px}.n{font:700 12px monospace;letter-spacing:.14em;color:#b4561d}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}dt{font:9px monospace;text-transform:uppercase;color:#777;letter-spacing:.1em}dd{margin:2px 0 0;font-weight:700}
+  table{width:100%;border-collapse:collapse}th{text-align:left;background:#2a2e34;color:#fff;font:10px monospace;text-transform:uppercase;letter-spacing:.1em;padding:7px}td{padding:8px 7px;border-bottom:1px solid #ccc}td.r,th.r{text-align:right}
+  .tot{margin:14px 0 0 auto;width:300px}.tot div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ddd}.tot .g{font-size:17px;font-weight:800;border-bottom:0;border-top:2px solid #1b1e22;padding-top:8px}
   h2{font-size:13px;margin:22px 0 4px}ul{margin:4px 0;padding-left:18px;color:#444}footer{margin-top:24px;font-size:11px;color:#777;border-top:1px solid #ccc;padding-top:8px}</style>
   <header><div><div class="n">COTIZACIÓN ${esc(c.numero)}</div><h1>${esc(c.titulo)}</h1></div><div style="text-align:right"><b>Maestranza Mena</b><br/>Panamericana Norte Km 107, Hijuelas<br/>ISO 9001</div></header>
   <dl><div><dt>Cliente</dt><dd>${esc(cli?.nombre ?? '—')}</dd></div><div><dt>Fecha</dt><dd>${esc(c.fecha.split('-').reverse().join('-'))}</dd></div><div><dt>Plazo de entrega</dt><dd>${c.plazoDias} días corridos</dd></div></dl>

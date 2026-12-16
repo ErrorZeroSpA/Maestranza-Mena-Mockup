@@ -189,10 +189,10 @@ export function GanttProcesos({ lineal, vista }: { lineal?: boolean; vista: Reac
         {ESTADOS.map((e) => <span key={e} data-e={e}><i />{ESTADO_LABEL[e]}</span>)}
         <span className={classes.sep} />
         <span><b style={{ color: 'var(--mm-area-estructura)' }}>▬</b> avance</span>
-        <span><b style={{ color: '#d4aa00' }}>▬</b> avance en horas extra</span>
+        <span><b style={{ color: 'var(--mm-warn)' }}>▬</b> avance en horas extra</span>
         <span><b style={{ color: 'var(--mm-crit)' }}>⚠</b> incidencia</span>
         <span><b>M</b> material (rojo falta · amarillo en camino · verde listo)</span>
-        <span><b style={{ color: '#7444a1' }}>◆ ▰ ▤ ✓ × ! ?</b> calidad</span>
+        <span><b style={{ color: 'var(--mm-ink-2)' }}>◆ ▰ ▤ ✓ × ! ?</b> calidad</span>
         <span><b>− ✓ +</b> dotación (falta · correcta · sobrecupo)</span>
       </div>
 
@@ -344,7 +344,7 @@ function Fila({ p, eje, agrupar, selId, onPick, tituloOtr }: {
 
 /* ---------- Vista lineal: nodos por nivel y flechas ortogonales ---------- */
 const NW = 156, NH = 54, GX = 54, GY = 22;
-const COLORES = ['#087f8c', '#d04a64', '#8354bb', '#b36d00', '#266bc3', '#bc438a', '#267e4d', '#8853b0'];
+const COLORES = ['#3d7a73', '#a2586a', '#75628c', '#94702c', '#44688f', '#8f5268', '#4c7a59', '#5d6470'];
 function Lineal({ procs, selId, onPick, tituloOtr }: { procs: Proceso[]; selId: string | null; onPick: (id: string) => void; tituloOtr: (id: string) => string }) {
   const grupos = useMemo(() => {
     const m = new Map<string, Proceso[]>();

@@ -22,8 +22,8 @@
 .track i { display: block; height: 100%; }
 .tableWrap { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.table th { text-align: left; background: var(--mm-inverse); padding: 0; position: sticky; top: 0; }
-.table th button { width: 100%; display: inline-flex; gap: 4px; align-items: center; padding: 10px 12px; background: none; border: 0; color: #fff; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; white-space: nowrap; cursor: pointer; text-align: inherit; }
+.table th { text-align: left; background: var(--mm-sunken); padding: 0; position: sticky; top: 0; }
+.table th button { width: 100%; display: inline-flex; gap: 4px; align-items: center; padding: 10px 12px; background: none; border: 0; color: var(--mm-ink-3); font-size: 11.5px; font-weight: 500; white-space: nowrap; cursor: pointer; text-align: inherit; }
 .table th[data-r] button { justify-content: flex-end; }
 .table th button:hover { background: rgba(255,255,255,0.1); }
 .table th button:focus-visible { outline: 2px solid var(--mm-forge); outline-offset: -2px; }

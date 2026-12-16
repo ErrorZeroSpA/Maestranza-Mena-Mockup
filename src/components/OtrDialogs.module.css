@@ -5,7 +5,7 @@
 .kpis > div:last-child { border: 0; }
 .kpis b { font-size: 22px; font-weight: 800; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-.tbl th { text-align: left; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; color: var(--mm-ink-3); padding: 6px 6px; border-bottom: 1px solid var(--mm-line-strong); }
+.tbl th { text-align: left; font-size: 11.5px; font-weight: 500; color: var(--mm-ink-3); padding: 6px 6px; border-bottom: 1px solid var(--mm-line-strong); }
 .tbl td { padding: 8px 6px; border-bottom: 1px dashed var(--mm-line-strong); }
 .sum td { font-weight: 800; border-bottom: 0; border-top: 2px solid var(--mm-frame); font-size: 15px; }
 .empty { text-align: center; color: var(--mm-ink-3); padding: 24px !important; list-style: none; }
