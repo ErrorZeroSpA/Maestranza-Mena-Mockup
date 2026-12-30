@@ -12,12 +12,32 @@ import { RowsSkeleton } from '@/components/Skeletons';
 import { CLP, CotLinea, Cotizacion, EstadoCot } from '@/lib/mock';
 import { cfg, useConfig, clienteStore, cotStore, cubStore, HOY, logEvent, otrStore, semaforo, uid } from '@/lib/data';
 import { imprimirCotizacion, totales } from '@/lib/cotizar';
-import { crearOtr, diasVigencia, estadoCot, etapasDe, flujoStore, nuevoFlujo, sincronizar, TipoCot } from '@/lib/flujo';
+import { crearOtr, diasVigencia, flujoDe, respDe, estadoCot, etapasDe, flujoStore, nuevoFlujo, sincronizar, TipoCot } from '@/lib/flujo';
 import { PanelFlujo } from './Flujo';
 import { usePerm } from '@/lib/roles';
 import { useReady } from '@/lib/ready';
 import { toastUndo } from '@/lib/undo';
 import classes from './cotizador.module.css';
+
+/** Cinta de etapas de la cotización: hecha, en curso o pendiente, con lo que falta por cumplir en la etapa en curso. */
+function FlujoFila({ c, onOpen }: { c: Cotizacion; onOpen: () => void }) {
+  const f = flujoDe(c.id);
+  if (!f) return null;
+  const et = etapasDe(f), resp = respDe(f);
+  const fin = f.etapa > et.length;
+  return (
+    <ol className={classes.flow} aria-label={`Flujo de ${c.numero}`}>
+      {et.map((n, i) => {
+        const st = fin || i + 1 < f.etapa ? 'done' : i + 1 === f.etapa ? 'now' : 'next';
+        return (
+          <li key={n} data-st={st}>
+            <button onClick={onOpen} title={`${n} · ${resp[i]}`}><b>{n}</b><small>{st === 'now' ? '1 pendiente · ' + resp[i] : st === 'done' ? '✓' : '—'}</small></button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 const TONO: Record<EstadoCot, string> = { Borrador: 'gray', Enviada: 'blue', Aprobada: 'teal', Rechazada: 'red' };
 const nueva = (n: number, clienteId: string, tipo: TipoCot = 'COT'): Cotizacion => ({ id: uid('k'), numero: `${tipo}-2026-${n}`, clienteId, titulo: '', estado: 'Borrador', fecha: HOY, plazoDias: 30, lineas: [], horas: 40, tarifa: cfg().tarifaHH, indirectos: 10, margen: cfg().margenObjetivo });
@@ -30,11 +50,15 @@ export default function CotizadorPage() {
   const clientes = clienteStore.use();
   const otrs = otrStore.use();
   const flujos = flujoStore.use();
+  const [tab, setTab] = useState<'Todas' | TipoCot>('Todas');
   const [tipoNueva, setTipoNueva] = useState<TipoCot>('COT');
   const [ed, setEd] = useState<Cotizacion | null>(null);
   const [nuevaL, setNuevaL] = useState({ descripcion: '', cant: 1 as number | string, costo: 0 as number | string });
   const edita = can('cotiza.edit');
   const cli = (id: string) => clientes.find((c) => c.id === id);
+  const tipoDe = (id: string): TipoCot => flujos.find((f) => f.id === id)?.tipo ?? 'COT';
+  const visibles = cots.filter((c) => tab === 'Todas' || tipoDe(c.id) === tab);
+  const cuenta = (t: TipoCot) => cots.filter((c) => tipoDe(c.id) === t).length;
 
   const kpi = useMemo(() => {
     const v = (e: EstadoCot) => cots.filter((c) => c.estado === e).reduce((a, c) => a + totales(c).venta, 0);
@@ -81,12 +105,19 @@ export default function CotizadorPage() {
         <div><span className="cap">Borradores</span><b className="num">{kpi.borr}</b></div>
       </div>
 
+      <div className={classes.tabs}>
+        {(['Todas', 'COT', 'COTMAN', 'COTINT'] as const).map((t) => (
+          <button key={t} data-on={tab === t || undefined} onClick={() => setTab(t)}>{t === 'Todas' ? 'Todas' : t === 'COT' ? 'COT → OTR' : t === 'COTMAN' ? 'COTMAN → MAN' : 'COTINT → INT'} <em>{t === 'Todas' ? cots.length : cuenta(t)}</em></button>
+        ))}
+      </div>
+
       {!ready ? <RowsSkeleton rows={5} cols={5} /> : cots.length === 0 ? (
         <EmptyState icon={<IconFileInvoice size={32} stroke={1.4} />} title="Aún no hay cotizaciones" text="Cotiza con materiales, horas y margen. Cuando el cliente aprueba, se convierte en OTR con un clic." action={edita ? <Button color="forja" onClick={() => setEd(nueva(118, clientes[0]?.id ?? ''))}>Crear la primera cotización</Button> : undefined} />
       ) : (
         <div className={classes.table}>
           <div className={classes.th}><span>N°</span><span>Trabajo</span><span>Estado</span><span>Venta neta</span><span>Margen</span><span /></div>
-          {cots.map((c) => {
+          {visibles.length === 0 && <p className={classes.none} style={{ padding: 20 }}>No hay cotizaciones de este tipo.</p>}
+          {visibles.map((c) => {
             const tt = totales(c);
             return (
               <div key={c.id} className={classes.row}>
@@ -118,6 +149,7 @@ export default function CotizadorPage() {
                     {edita && <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={() => borrar(c)}>Eliminar</Menu.Item>}
                   </Menu.Dropdown>
                 </Menu>
+                <FlujoFila c={c} onOpen={() => edita && setEd(c)} />
               </div>
             );
           })}

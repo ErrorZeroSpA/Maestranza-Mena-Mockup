@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Button, Checkbox, NumberInput, Select, TextInput } from '@mantine/core';
+import { Button, Checkbox, NumberInput, Select, Tabs, TextInput } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
 import { IconBolt } from '@tabler/icons-react';
@@ -13,26 +13,32 @@ import { HOY, clienteStore, logEvent, otrStore, uid } from '@/lib/data';
 import { usePerm } from '@/lib/roles';
 import { clp, emergStore } from '@/lib/spec';
 import { aplicar, simular } from '@/lib/emergencia';
+import { PASOS_REANUDACION, reanudStore, revStore, Revision } from '@/lib/revisiones';
 import { TALLERES, fechaDe, procStore } from '@/lib/procesos';
 import mine from './emergencias.module.css';
 
 const TARIFA_HH = 15000;
 const dmy = (iso: string) => iso.split('-').reverse().join('-');
 
-interface Form { titulo: string; cliente: string | null; taller: string; limite: string; horas: number | string; margen: number | string }
+interface Form { titulo: string; cliente: string | null; taller: string; limite: string; horas: number | string; margen: number | string; prioridad: string; horizonte: string; pausas: boolean }
 
 export default function EmergenciasPage() {
   const edita = usePerm()('emerg.edit');
   const otrs = otrStore.use();
   const clientes = clienteStore.use();
   const hist = emergStore.use();
-  const [f, setF] = useState<Form>({ titulo: '', cliente: null, taller: 'Mecanizado', limite: '2026-10-28', horas: 24, margen: 30 });
+  const [f, setF] = useState<Form>({ titulo: '', cliente: null, taller: 'Mecanizado', limite: '2026-10-28', horas: 24, margen: 30, prioridad: 'P0', horizonte: '120', pausas: true });
+  const [tab, setTab] = useState<string | null>('sim');
+  const revs = revStore.use();
+  const reanud = reanudStore.use();
   const [sim, setSim] = useState<boolean>(false);
   // autorización cambio por cambio: la clave incluye el destino, así un recálculo pide aprobar de nuevo
   const [ok, setOk] = useState<Record<string, boolean>>({});
 
-  const horas = Number(f.horas) || 0;
+  const horasBase = Number(f.horas) || 0;
   const procs = procStore.use();
+  // evaluar pausas: cada proceso en curso del taller pierde 30 min de reinicio
+  const horas = horasBase + (f.pausas ? 0.5 * procs.filter((p) => p.taller === f.taller && p.pct > 0 && p.pct < 100).length : 0);
   // Simulación sobre los procesos reales del Gantt, en una copia aislada.
   const impacto = useMemo(() => {
     const sim = simular(f.taller, horas, procs);
@@ -49,7 +55,12 @@ export default function EmergenciasPage() {
   const aprobados = impacto.cambios.filter((c) => ok[clave(c)]).length;
   const todos = aprobados === impacto.cambios.length;
 
-  const listo = f.titulo.trim() && f.cliente && horas > 0;
+  const listo = f.titulo.trim() && f.cliente && horasBase > 0;
+  const guardarRev = () => {
+    revStore.add({ id: uid('rv'), fecha: HOY, titulo: f.titulo, clienteId: f.cliente, taller: f.taller, limite: f.limite, horas: horasBase, margen: Number(f.margen) || 0, prioridad: f.prioridad, horizonte: Number(f.horizonte), pausas: f.pausas, desplazadas: impacto.cambios.length, costo: Math.round(impacto.costo), llega: impacto.llega });
+    notifications.show({ message: 'Revisión guardada. Está en la pestaña «Revisiones guardadas».', color: 'teal' });
+  };
+  const cargarRev = (r: Revision) => { setF({ titulo: r.titulo, cliente: r.clienteId, taller: r.taller, limite: r.limite, horas: r.horas, margen: r.margen, prioridad: r.prioridad, horizonte: String(r.horizonte), pausas: r.pausas }); setSim(true); setOk({}); setTab('sim'); };
   const decidir = (estado: 'Autorizada' | 'Rechazada') => {
     if (estado === 'Autorizada') {
       const antes = procStore.get();
@@ -57,7 +68,9 @@ export default function EmergenciasPage() {
       if (impacto.cambios.length) toastUndo('Plan publicado', `${impacto.cambios.length} proceso(s) reprogramados`, () => { procStore.restore(antes); logEvent(`Publicación de emergencia revertida: ${f.titulo}`, 'otr'); });
     }
     setOk({});
-    emergStore.add({ id: uid('em'), fecha: HOY, titulo: f.titulo, cliente: clientes.find((c) => c.id === f.cliente)?.nombre ?? '', area: procs.find((p) => p.taller === f.taller)?.area ?? 'Mecanizado CNC', limite: f.limite, horas, estado, desplazadas: impacto.cambios.length, costo: Math.round(impacto.costo), autor: 'Gerencia' });
+    const eid = uid('em');
+    if (estado === 'Autorizada') PASOS_REANUDACION.forEach((t) => reanudStore.add({ id: uid('rn'), emergId: eid, texto: t, hecha: false }));
+    emergStore.add({ id: eid, fecha: HOY, titulo: f.titulo, cliente: clientes.find((c) => c.id === f.cliente)?.nombre ?? '', area: procs.find((p) => p.taller === f.taller)?.area ?? 'Mecanizado CNC', limite: f.limite, horas: horasBase, estado, desplazadas: impacto.cambios.length, costo: Math.round(impacto.costo), autor: 'Gerencia' });
     logEvent(`Emergencia ${estado.toLowerCase()}: ${f.titulo}`, 'otr');
     notifications.show({ title: estado === 'Autorizada' ? 'Emergencia autorizada' : 'Emergencia rechazada', message: estado === 'Autorizada' ? `Plan publicado: ${impacto.cambios.length} proceso(s) reprogramados en el Centro de procesos.` : 'El plan vigente no se modificó.', color: estado === 'Autorizada' ? 'teal' : 'gray' });
     setSim(false);
@@ -67,6 +80,14 @@ export default function EmergenciasPage() {
   return (
     <>
       <PageHead title="Gestión de emergencias" sub="Insertar una urgencia (P0) sin desordenar el plan vigente · simulación en copia aislada" />
+      <Tabs value={tab} onChange={setTab} color="forja" keepMounted={false}>
+      <Tabs.List mb="md">
+        <Tabs.Tab value="sim">Simular y autorizar</Tabs.Tab>
+        <Tabs.Tab value="lista">Mi lista de trabajo{reanud.filter((t) => !t.hecha).length > 0 && ` (${reanud.filter((t) => !t.hecha).length})`}</Tabs.Tab>
+        <Tabs.Tab value="rev">Revisiones guardadas ({revs.length})</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="sim">
+      <p className={classes.note} style={{ marginBottom: 12 }}>Modo ensayo aislado: la simulación no modifica el plan ni Finanzas hasta que autorices. Se respetan compras, recepción y controles de calidad.</p>
       <div className={classes.twocol}>
         <section className={classes.panel}>
           <header><h2>Nueva urgencia</h2></header>
@@ -81,6 +102,11 @@ export default function EmergenciasPage() {
                 <NumberInput label="Horas de trabajo estimadas" min={1} value={f.horas} onChange={(v) => { setF({ ...f, horas: v }); setSim(false); }} />
                 <NumberInput label="Margen de venta (%)" min={0} max={80} value={f.margen} onChange={(v) => { setF({ ...f, margen: v }); setSim(false); }} />
               </div>
+              <div className={formClasses.row2}>
+                <Select label="Prioridad" allowDeselect={false} data={[{ value: 'P0', label: 'P0 · Emergencia por insertar' }, { value: 'P1', label: 'P1 · Urgente' }, { value: 'P2', label: 'P2 · Normal' }, { value: 'P3', label: 'P3 · Baja' }]} value={f.prioridad} onChange={(v) => { v && setF({ ...f, prioridad: v }); setSim(false); }} />
+                <Select label="Horizonte de búsqueda" allowDeselect={false} data={[{ value: '30', label: '30 días' }, { value: '60', label: '60 días' }, { value: '120', label: '120 días' }]} value={f.horizonte} onChange={(v) => { v && setF({ ...f, horizonte: v }); setSim(false); }} />
+              </div>
+              <Checkbox size="sm" color="forja" label="Evaluar pausas de operaciones activas (30 min de reinicio por proceso en curso)" checked={f.pausas} onChange={(e) => { setF({ ...f, pausas: e.currentTarget.checked }); setSim(false); }} />
               <DateInput label="Fecha límite del cliente" valueFormat="DD-MM-YYYY" minDate={HOY} value={f.limite} onChange={(v) => { if (v) { setF({ ...f, limite: v }); setSim(false); } }} />
               <div className={formClasses.foot}>
                 <Button color="forja" leftSection={<IconBolt size={16} />} disabled={!listo} onClick={() => setSim(true)}>Simular inserción</Button>
@@ -128,6 +154,7 @@ export default function EmergenciasPage() {
                 <p className={classes.note}>Se respetan compras, recepción y controles de calidad. Un trabajo con avance no se interrumpe.</p>
                 {edita && (
                   <div className={formClasses.foot}>
+                    <Button variant="subtle" color="gray" onClick={guardarRev}>Guardar revisión</Button>
                     <Button variant="default" onClick={() => decidir('Rechazada')}>Rechazar</Button>
                     <Button color="forja" disabled={!todos} onClick={() => decidir('Autorizada')}>Autorizar y publicar</Button>
                   </div>
@@ -138,7 +165,54 @@ export default function EmergenciasPage() {
         </section>
       </div>
 
-      <section className={classes.panel}>
+      </Tabs.Panel>
+
+      <Tabs.Panel value="lista">
+        <section className={classes.panel}>
+          <header><h2>Reanudación tras una emergencia autorizada</h2></header>
+          <div className="body" style={{ padding: '10px 18px 16px' }}>
+            {reanud.length === 0 ? <p className={classes.empty}>No tienes tareas pendientes. Al autorizar una emergencia aparecen aquí los pasos para reanudar el trabajo.</p> : (
+              [...new Set(reanud.map((t) => t.emergId))].map((id) => {
+                const e = hist.find((h) => h.id === id);
+                return (
+                  <fieldset key={id} className={mine.aprob}>
+                    <legend className="cap">{e ? `${e.titulo} · ${dmy(e.fecha)}` : 'Emergencia'}</legend>
+                    {reanud.filter((t) => t.emergId === id).slice().reverse().map((t) => (
+                      <Checkbox key={t.id} size="sm" color="forja" label={t.texto} checked={t.hecha} onChange={(ev) => reanudStore.update(t.id, { hecha: ev.currentTarget.checked })} />
+                    ))}
+                  </fieldset>
+                );
+              })
+            )}
+          </div>
+        </section>
+      </Tabs.Panel>
+
+      <Tabs.Panel value="rev">
+        <section className={classes.panel}>
+          <header><h2>Revisiones guardadas</h2></header>
+          {revs.length === 0 ? <p className={classes.empty} style={{ padding: '10px 18px 16px' }}>Aún no hay revisiones. Simula una urgencia y usa «Guardar revisión» para retomarla después.</p> : (
+            <div className={classes.scroll}>
+              <table className={classes.tbl}>
+                <thead><tr><th>Fecha</th><th>Trabajo</th><th>Taller</th><th>Prioridad</th><th className={classes.r}>Horas</th><th className={classes.r}>Desplazadas</th><th className={classes.r}>Costo</th><th>Resultado</th><th /></tr></thead>
+                <tbody>
+                  {revs.map((r) => (
+                    <tr key={r.id}>
+                      <td className="num">{dmy(r.fecha)}</td><td><b>{r.titulo}</b></td><td>{r.taller}</td><td>{r.prioridad}</td>
+                      <td className={`${classes.r} num`}>{r.horas}</td><td className={`${classes.r} num`}>{r.desplazadas}</td><td className={`${classes.r} num`}>{clp(r.costo)}</td>
+                      <td><span className={classes.chip} data-tone={r.llega ? 'ok' : 'crit'}>{r.llega ? 'Llega' : 'No llega'}</span></td>
+                      <td><Button size="compact-xs" variant="default" onClick={() => cargarRev(r)}>Cargar</Button> <Button size="compact-xs" variant="subtle" color="red" onClick={() => revStore.remove(r.id)}>Eliminar</Button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </Tabs.Panel>
+      </Tabs>
+
+      <section className={classes.panel} style={{ marginTop: 14 }}>
         <header><h2>Historial de emergencias</h2></header>
         <div className={classes.scroll}>
           <table className={classes.tbl}>

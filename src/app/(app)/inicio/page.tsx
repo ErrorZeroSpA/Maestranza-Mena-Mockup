@@ -9,6 +9,7 @@ import { costosOtr, REPORTES } from '@/lib/reportes';
 import { cambioStore, cubStore, hhStore, logStore, maqStore, matStore, ncStore, otrStore, relFecha, tareaStore, HOY, dmyToIso } from '@/lib/data';
 import { openOtrForm } from '@/lib/ui';
 import { Avisos } from './Avisos';
+import { Novedades } from './Novedades';
 import classes from './inicio.module.css';
 
 const sinStockN = (m: { stock: number }[]) => m.filter((x) => x.stock === 0).length;
@@ -162,6 +163,8 @@ export default function InicioPage() {
           ))}
         </ol>
       </section>
+
+      <Novedades />
 
       <Avisos />
     </>

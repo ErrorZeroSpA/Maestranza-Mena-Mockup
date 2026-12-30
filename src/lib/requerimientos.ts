@@ -20,7 +20,11 @@ export interface Requerimiento {
   id: string; otrId: string; descripcion: string; cant: number; origen: 'compra' | 'stock'; estado: EstReq;
   ofertas: Oferta[]; ofertaOk?: string; autHuella?: string; ocNumero?: string; transporte?: 'propio' | 'externo'; motivo?: string;
   historial: { fecha: string; texto: string }[];
+  /** Tipo de expediente de origen: orden de trabajo, mantención, proyecto interno o cotización. */
+  tipo: TipoExp; exp?: string; prioridad: 'P0' | 'P1' | 'P2' | 'P3'; necesidad: string;
 }
+export type TipoExp = 'OTR' | 'MAN' | 'INT' | 'COT';
+export const TIPO_LABEL: Record<TipoExp, string> = { OTR: 'Compras OTR', MAN: 'Mantenimiento', INT: 'Proyectos internos', COT: 'Cotizaciones (COT)' };
 
 const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(16); };
 const ofertaDe = (r: Requerimiento) => r.ofertas.find((o) => o.id === r.ofertaOk);
@@ -31,7 +35,7 @@ export const montoReq = (r: Requerimiento) => (ofertaDe(r)?.precio ?? 0) * r.can
 
 const h = (texto: string) => ({ fecha: HOY, texto });
 const of = (id: string, proveedorId: string, precio: number, estado: Oferta['estado'] = 'pendiente', hasta = '2026-11-05'): Oferta => ({ id, proveedorId, precio, vigenciaHasta: hasta, estado });
-const mk = (r: Partial<Requerimiento> & Pick<Requerimiento, 'id' | 'otrId' | 'descripcion' | 'cant'>): Requerimiento => ({ origen: 'compra', estado: 'porCotizar', ofertas: [], historial: [h('Requerimiento creado')], ...r });
+const mk = (r: Partial<Requerimiento> & Pick<Requerimiento, 'id' | 'otrId' | 'descripcion' | 'cant'>): Requerimiento => ({ origen: 'compra', estado: 'porCotizar', ofertas: [], historial: [h('Requerimiento creado')], tipo: 'OTR', prioridad: 'P2', necesidad: '2026-11-10', ...r });
 const aut = (r: Requerimiento) => ({ ...r, autHuella: huellaReq(r) });
 
 export const reqStore = createStore<Requerimiento>([
@@ -43,6 +47,10 @@ export const reqStore = createStore<Requerimiento>([
   mk({ id: 'rq6', otrId: 'o2', descripcion: 'Pintura epóxica RAL 7035', cant: 12, estado: 'cotizado', ofertas: [of('of6', 'p2', 28500), of('of7', 'p3', 26900)] }),
   mk({ id: 'rq7', otrId: 'o3', descripcion: 'Disco de corte 7"', cant: 30, estado: 'porCotizar' }),
   mk({ id: 'rq8', otrId: 'o5', descripcion: 'Manga válvula pinch 12×750 mm', cant: 1, estado: 'rechazado', ofertas: [of('of8', 'p3', 2998908, 'aprobada')], ofertaOk: 'of8', ocNumero: 'OC-8852', transporte: 'externo', motivo: 'Diámetro incorrecto respecto del plano.' }),
+  mk({ id: 'rq10', otrId: '', tipo: 'MAN', exp: 'MAN-2026-014 · Enrolladora de planta', prioridad: 'P1', necesidad: '2026-10-23', descripcion: 'Rodamiento 6310 2RS', cant: 4, estado: 'porCotizar' }),
+  mk({ id: 'rq11', otrId: '', tipo: 'MAN', exp: 'MAN-2026-014 · Enrolladora de planta', prioridad: 'P1', necesidad: '2026-10-25', descripcion: 'Correa de transmisión B68', cant: 2, estado: 'cotizado', ofertas: [of('of10', 'p2', 18500), of('of11', 'p3', 17200)] }),
+  mk({ id: 'rq12', otrId: '', tipo: 'INT', exp: 'INT-2026-003 · Línea de granallado', prioridad: 'P3', necesidad: '2026-11-20', descripcion: 'Granalla de acero S330', cant: 500, estado: 'porCotizar' }),
+  mk({ id: 'rq13', otrId: '', tipo: 'COT', exp: 'COT-2026-124 · Reparación testeras', prioridad: 'P2', necesidad: '2026-10-30', descripcion: 'Plancha antidesgaste 20 mm (para cotizar)', cant: 4, estado: 'cotizado', ofertas: [of('of12', 'p1', 538900)] }),
   aut(mk({ id: 'rq9', otrId: 'o11', descripcion: 'Barra SAE 1045 Ø80 (stock)', cant: 6, origen: 'stock', estado: 'hacerOC', ofertas: [of('of9', 'p1', 0, 'aprobada')], ofertaOk: 'of9' })),
 ]);
 
@@ -85,7 +93,7 @@ export function emitirOC(r: Requerimiento, numero: string): string | null {
     const max = Math.max(8860, ...ocStore.get().map((o) => Number(o.numero.replace(/\D/g, '')) || 0));
     n = `OC-${max + 1}`;
     const o = ofertaDe(r)!;
-    ocStore.add({ id: uid('oc'), numero: n, proveedorId: o.proveedorId, estado: 'Enviada', fecha: HOY, otrId: r.otrId, lineas: [{ id: uid('ol'), descripcion: r.descripcion, cant: r.cant, recibida: 0, precio: o.precio }] });
+    ocStore.add({ id: uid('oc'), numero: n, proveedorId: o.proveedorId, estado: 'Enviada', fecha: HOY, otrId: r.otrId || undefined, lineas: [{ id: uid('ol'), descripcion: r.descripcion, cant: r.cant, recibida: 0, precio: o.precio }] });
   }
   nota(r, r.origen === 'stock' ? 'Se despachará desde el stock' : `OC emitida ${n}`, { ocNumero: n || undefined, estado: 'ocEmitida' });
   return null;
@@ -100,7 +108,7 @@ export function recepcionar(r: Requerimiento, ok: boolean, motivo: string): stri
   if (r.estado !== 'transporte') return 'El material no está en transporte.';
   if (!ok && !motivo.trim()) return 'El rechazo exige un motivo.';
   nota(r, ok ? 'Recepción aprobada' : `Recepción rechazada: ${motivo.trim()}`, { estado: ok ? 'recibido' : 'rechazado', motivo: ok ? undefined : motivo.trim() });
-  logEvent(`Requerimiento «${r.descripcion}»: ${ok ? 'recepción aprobada' : 'recepción rechazada'}`, 'stock', r.otrId);
+  logEvent(`Requerimiento «${r.descripcion}»: ${ok ? 'recepción aprobada' : 'recepción rechazada'}`, 'stock', r.otrId || undefined);
   return null;
 }
 /** Un rechazo vuelve a cotizar el requerimiento. */

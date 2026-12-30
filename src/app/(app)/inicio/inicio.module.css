@@ -53,3 +53,25 @@
 .empty { padding: 20px 0; color: var(--mm-ink-3); }
 @media (max-width: 80em) { .grid { grid-template-columns: 1fr 1fr; } .kpiBand { grid-template-columns: repeat(3, 1fr); } .kpiBand > div { border-bottom: 1px solid var(--mm-line); } }
 @media (max-width: 48em) { .grid { grid-template-columns: 1fr; } .kpiBand { grid-template-columns: 1fr 1fr; } .kpiBand b { font-size: 26px; } .funnel ol { grid-template-columns: repeat(4, 1fr); row-gap: 10px; } .hello h1 { font-size: 30px; } }
+
+.nov { margin-top: 14px; background: var(--mm-surface); border: 1px solid var(--mm-frame); border-radius: var(--mm-r-lg); padding: 18px; }
+.nov h2 { margin: 0; font-size: 16px; }
+.tiles { list-style: none; margin: 12px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.tiles a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; color: inherit; text-decoration: none; background: var(--mm-sunken); border: 1px solid var(--mm-line); border-radius: var(--mm-r-sm); font-size: 12.5px; transition: border-color 120ms; }
+.tiles a:hover { border-color: var(--mm-ink-3); }
+.tiles b { font-size: 20px; font-weight: 600; }
+.tiles a[data-zero] b { color: var(--mm-ink-4); font-weight: 500; }
+.novHead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.sev { margin-right: auto; font-size: 12.5px; color: var(--mm-ink-3); }
+.sev b[data-t='crit'] { color: var(--mm-crit); }
+.sev b[data-t='warn'] { color: var(--mm-warn); }
+.novTabla { border-top: 1px solid var(--mm-line-strong); }
+.novRow { display: grid; grid-template-columns: 90px 150px minmax(0, 1.4fr) minmax(0, 1.2fr); gap: 12px; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--mm-line); color: inherit; text-decoration: none; font-size: 13px; }
+.novRow:hover { background: var(--mm-hl); }
+.novRow em { font-style: normal; font-weight: 600; font-size: 12px; }
+.novRow em[data-t='Crítica'] { color: var(--mm-crit); }
+.novRow em[data-t='Atención'] { color: var(--mm-warn); }
+.novRow em[data-t='Información'] { color: var(--mm-ink-3); }
+.novRow span, .novRow small { color: var(--mm-ink-3); font-size: 12.5px; }
+.novRow b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 62em) { .novRow { grid-template-columns: 80px 1fr; } .novRow span, .novRow small { grid-column: 2; } }
